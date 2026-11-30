@@ -1,0 +1,25 @@
+[submodule "host"]
+	path = host
+	url = ../BLACK-XBERecomp.git
+	branch = blackout
+[submodule "packages/blackout-core"]
+	path = packages/blackout-core
+	url = ../blackout-core.git
+[submodule "packages/blackout-ui"]
+	path = packages/blackout-ui
+	url = ../blackout-ui.git
+[submodule "packages/blackout-graphics"]
+	path = packages/blackout-graphics
+	url = ../blackout-graphics.git
+[submodule "packages/blackout-input"]
+	path = packages/blackout-input
+	url = ../blackout-input.git
+[submodule "packages/blackout-interface"]
+	path = packages/blackout-interface
+	url = ../blackout-interface.git
+[submodule "packages/blackout-gameplay"]
+	path = packages/blackout-gameplay
+	url = ../blackout-gameplay.git
+[submodule "packages/blackout-development"]
+	path = packages/blackout-development
+	url = ../blackout-development.git
