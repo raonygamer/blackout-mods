@@ -31,7 +31,7 @@ cmake --build --preset linux-release --parallel 4
 cmake --install out/build/linux-release --prefix out/package
 ```
 
-The build directory contains ten `.bmod` archives and `blackout-enhanced.bpack`. Import the bundle from the native MODS page on a fresh install, or import individual packages. The install step also copies the archives to the install prefix.
+The build directory contains ten `.bmod` archives and `blackout-enhanced@<version>.bpack`. Import the bundle from the native MODS page on a fresh install, or import individual packages. The install step also copies the archives to the install prefix.
 
 Copy `out/package/mods/` beside a matching Blackout `BLACK.exe`. For FSR, place the SDK’s signed `amd_fidelityfx_upscaler_dx12.dll` beside the game executable. All ten packages default to enabled. Manage them in the native MODS menu. Enabling UI automatically enables Core.
 
