@@ -26,3 +26,9 @@
 [submodule "packages/blackout-symbols"]
 	path = packages/blackout-symbols
 	url = ../blackout-symbols.git
+[submodule "packages/blackout-cinematics"]
+	path = packages/blackout-cinematics
+	url = ../blackout-cinematics.git
+[submodule "packages/blackout-decoders"]
+	path = packages/blackout-decoders
+	url = ../blackout-decoders.git
