@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(BlackoutEnhanced LANGUAGES C CXX)
 set(BLACKOUT_PACKAGES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packages")
-set(packages blackout-core blackout-ui blackout-graphics blackout-input blackout-interface blackout-gameplay blackout-development)
+set(packages blackout-symbols blackout-core blackout-ui blackout-graphics blackout-input blackout-interface blackout-gameplay blackout-development)
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/host/CMakeLists.txt")
     message(FATAL_ERROR "Initialize the host with git submodule update --init --recursive")
 endif()

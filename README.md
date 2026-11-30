@@ -1,6 +1,6 @@
 # Blackout Enhanced
 
-Build the Blackout Core, UI, Graphics, Input, Interface, Gameplay, and Development mods together. Each submodule pins a package revision. The host submodule pins the matching Blackout ABI and game layouts.
+Build the Blackout Symbols, Core, UI, Graphics, Input, Interface, Gameplay, and Development mods together. Each submodule pins a package revision. The host submodule pins the matching Blackout ABI and game layouts.
 
 ## Build
 
@@ -29,6 +29,6 @@ cmake --build --preset linux-release --parallel 4
 cmake --install out/build/linux-release --prefix out/package
 ```
 
-Copy `out/package/mods/` beside a matching Blackout `BLACK.exe`. For FSR, place the SDK’s signed `amd_fidelityfx_upscaler_dx12.dll` beside the game executable. All seven packages default to enabled. Manage them in the native MODS menu. Enabling UI automatically enables Core.
+Copy `out/package/mods/` beside a matching Blackout `BLACK.exe`. For FSR, place the SDK’s signed `amd_fidelityfx_upscaler_dx12.dll` beside the game executable. All eight packages default to enabled. Manage them in the native MODS menu. Enabling UI automatically enables Core.
 
 For a graphics build without one of the optional backends, pass `-DBLACK_ENABLE_DXR=OFF` or `-DBLACK_ENABLE_FSR=OFF`. After switching aggregate revisions, run `git submodule update --init --recursive` to check out the corresponding package commits.

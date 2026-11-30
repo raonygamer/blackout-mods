@@ -23,3 +23,6 @@
 [submodule "packages/blackout-development"]
 	path = packages/blackout-development
 	url = ../blackout-development.git
+[submodule "packages/blackout-symbols"]
+	path = packages/blackout-symbols
+	url = ../blackout-symbols.git
