@@ -28,3 +28,7 @@ cmake --install out/build/linux-release --prefix out/package
 The first build command creates just the Graphics package and its build prerequisites. The second builds the complete pack. On Windows use `windows-release` for the preset and build directory. On Linux configure the xwin toolchain as described in the host README. See each module’s README for its asset and dependency requirements.
 
 Import a `.bmod` or the full `.bpack` from **Options → Mods**. For a directory installation, copy `out/package/mods/` beside `BLACK.exe`. Bundles install in `mods/bundled/`. Optional modules install directly under `mods/`.
+
+## License
+
+Blackout project code in this repository is licensed under the GNU General Public License version 3 (GPL-3.0-only). Third-party code and assets retain their respective licenses. [License](LICENSE)
