@@ -1,2 +1,7 @@
 /out/
 /build/
+
+# Local retail game media
+*.[xX][bB][eE]
+*.[iI][sS][oO]
+*.[xX][iI][sS][oO]
