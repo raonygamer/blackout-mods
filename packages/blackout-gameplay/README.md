@@ -1,0 +1,10 @@
+# Blackout Gameplay
+
+Black Ops mission options and the optional M16A2.
+
+
+## Building the package
+
+The maintained source for this optional module is in [Blackout Mods](https://github.com/raonygamer/blackout-mods/tree/main/packages/blackout-gameplay).
+
+From a configured [blackout-mods](https://github.com/raonygamer/blackout-mods) checkout, build just this module with `cmake --build out/build/linux-release --target blackout-gameplay`. The build writes `blackout-gameplay@<version>.bmod` in the build directory. Import the archive from **Options → Mods**.

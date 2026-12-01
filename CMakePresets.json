@@ -24,7 +24,7 @@
     }
   ],
   "buildPresets": [
-    {"name": "windows-release", "configurePreset": "windows-release", "targets": ["blackout-enhanced"]},
-    {"name": "linux-release", "configurePreset": "linux-release", "targets": ["blackout-enhanced"]}
+    {"name": "windows-release", "configurePreset": "windows-release", "targets": ["blackout-mods"]},
+    {"name": "linux-release", "configurePreset": "linux-release", "targets": ["blackout-mods"]}
   ]
 }

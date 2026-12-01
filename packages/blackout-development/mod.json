@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "api_version": 2,
+  "id": "blackout-development",
+  "uuid": "b0a616e3-0b70-40c4-bebe-d348e81bb2c3",
+  "name": "Blackout Development",
+  "version": "1.5.0",
+  "author": "rydev",
+  "description": "Developer controls for mission testing and movement.",
+  "dependencies": [
+    { "id": "blackout-ui", "version": "^1.12.0" }
+  ],
+  "default_enabled": true,
+  "requires_restart": true
+}
