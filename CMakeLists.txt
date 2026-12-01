@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(BlackoutMods VERSION 1.11.0 LANGUAGES C CXX)
+project(BlackoutMods VERSION 1.11.1 LANGUAGES C CXX)
 set(BLACKOUT_PACKAGES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packages")
 set(packages blackout-cinematics blackout-decoders blackout-symbols blackout-core blackout-audio blackout-ui blackout-display blackout-i18n blackout-graphics blackout-input blackout-interface blackout-gameplay blackout-development blackout-runtime)
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/host/CMakeLists.txt")
