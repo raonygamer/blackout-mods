@@ -38,7 +38,7 @@ namespace development
             static constexpr blackout::GPointer<std::uint32_t> Health{ 0x2AB724 }, Ammunition{ 0x2AB6D4 }, Suppressors{ 0x2AB740 };
             static constexpr blackout::GFunction<blackout::GPointer<const char>(std::uint32_t)> ByHash{ 0x1F3A80 }, ByName{ 0x1F3AC0 };
         };
-        std::string Objective(std::uint64_t model)
+        std::string objective(std::uint64_t model)
         {
             switch (model)
             {
@@ -111,7 +111,7 @@ namespace development
     std::string PickupData::name(unsigned kind, unsigned variant) const
     {
         if (kind == 3 && m_Header->Objectives)
-            return Objective(m_Header->Objectives[variant]);
+            return objective(m_Header->Objectives[variant]);
         auto resources = (*GameResources::Current).address();
         if (!resources)
             return {};

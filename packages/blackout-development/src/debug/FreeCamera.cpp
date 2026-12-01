@@ -17,7 +17,7 @@ namespace development
     {
         auto& self = s_Instance;
         blackout::ServiceRef<blackout::KeyboardHardware> keys(api, blackout::KeyboardHardwareService);
-        if (!keys || !blackout::BindGuestMemory(api))
+        if (!keys || !blackout::bindGuestMemory(api))
             return false;
         self.m_Keys = &*keys;
         self.m_API = &api;

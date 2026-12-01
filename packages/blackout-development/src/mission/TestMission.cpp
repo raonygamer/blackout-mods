@@ -19,7 +19,7 @@ namespace development
         if (!test || std::strcmp(test, "1"))
             return true;
         constexpr std::uint32_t filmTick = 0x209DC0;
-        if (!blackout::BindGuestMemory(api) || !api.registerHook(filmTick, tickFilm, &s_FilmTick))
+        if (!blackout::bindGuestMemory(api) || !api.registerHook(filmTick, tickFilm, &s_FilmTick))
             return false;
         if (const char* level = std::getenv("BLACK_TEST_LEVEL"))
         {

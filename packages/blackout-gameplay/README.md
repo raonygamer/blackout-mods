@@ -2,7 +2,6 @@
 
 Black Ops mission options and the optional M16A2.
 
-
 ## Building the package
 
 The maintained source for this optional module is in [Blackout Mods](https://github.com/raonygamer/blackout-mods/tree/main/packages/blackout-gameplay).

@@ -22,7 +22,7 @@ namespace development
             blackout::Padding<0x2C> Fields;
         };
         static_assert(offsetof(Record, Path) == 0x10 && sizeof(Record) == 0x13C);
-        static constexpr std::uint32_t QueueFile = 0x001F37E0;
+        static constexpr std::uint32_t s_QueueFile = 0x001F37E0;
         static WeaponStream s_Instance;
         const blackout::ModAPI* m_API{};
         const blackout::DiscFiles* m_Disc{};

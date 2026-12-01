@@ -55,6 +55,6 @@ namespace development
     {
         static constexpr blackout::ToolAction s_Action{ "Mission", "Load mission from start", "Loading a mission discards the current unsaved run.", s_Names.data(), s_Names.size(), 1, available, request };
         clear();
-        return blackout::BindGuestMemory(api) && api.publishService("development.tool.action.mission", &s_Action);
+        return blackout::bindGuestMemory(api) && api.publishService("development.tool.action.mission", &s_Action);
     }
 }

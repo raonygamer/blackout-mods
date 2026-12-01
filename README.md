@@ -7,12 +7,14 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 | Path | Contents |
 | --- | --- |
 | `host/` | Pinned Blackout host, SDK and build tools |
-| `packages/blackout-{runtime,core,ui,interface,symbols,audio,display,i18n}/` | Direct submodules shared with the host distribution |
+| `packages/blackout-{runtime,core,ui,interface,symbols,audio,display,i18n,truetype}/` | Direct submodules shared with the host distribution |
 | `packages/blackout-{graphics,input,cinematics,decoders,gameplay,development}/` | Optional module sources maintained in this repository |
+
+The bundled TrueType module exposes shared font registration, layout, measurement and drawing. To include the original typefaces in a local build, set the CMake cache path `BLACKOUT_TRUETYPE_FONT_DIR` to your licensed font inputs.
 
 ## Build
 
-Clone with an account that can read the module repositories. Put the extracted USA `default.xbe` in `host/assets/`. To include replacement cinematics, place your MP4s in `packages/blackout-cinematics/assets/videos/` before configuring.
+Clone recursively to fetch the pinned host and bundled modules. Put the extracted USA `default.xbe` in `host/assets/`. To include replacement cinematics, place your MP4s in `packages/blackout-cinematics/assets/videos/` before configuring.
 
 ```sh
 git clone --recurse-submodules https://github.com/raonygamer/blackout-mods.git

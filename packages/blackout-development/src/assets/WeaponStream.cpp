@@ -75,11 +75,11 @@ namespace development
     bool WeaponStream::initialize(const blackout::ModAPI& api)
     {
         blackout::ServiceRef<blackout::DiscFiles> files(api, blackout::DiscFilesService);
-        if (!files || !blackout::BindGuestMemory(api))
+        if (!files || !blackout::bindGuestMemory(api))
             return false;
         auto& self = s_Instance;
         self.m_API = &api;
         self.m_Disc = &*files;
-        return api.registerHook(QueueFile, queue, &self.m_Queue) != 0;
+        return api.registerHook(s_QueueFile, queue, &self.m_Queue) != 0;
     }
 }

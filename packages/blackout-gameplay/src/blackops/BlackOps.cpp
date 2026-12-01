@@ -47,7 +47,7 @@ namespace gameplay
 
     bool BlackOps::publish(const blackout::ModAPI& api, const char* directory)
     {
-        if (!blackout::BindGuestMemory(api))
+        if (!blackout::bindGuestMemory(api))
             return false;
         auto& self = s_Instance;
         self.m_API = &api;
@@ -66,7 +66,7 @@ namespace gameplay
             self.m_Rifle = saved[0].Value != 0;
             api.releaseService(lease);
         }
-        static constexpr blackout::OptionScreen menu{
+        static constexpr blackout::OptionScreen s_Menu{
             "BLACK OPS", "Difficulty", "blackPoint", 2,
             [](size_t row) -> blackout::OptionRow
         {
@@ -83,8 +83,8 @@ namespace gameplay
             }
             if (row == 1 && input == blackout::OptionAction::Confirm)
             {
-                static constexpr blackout::GFunction<void(std::uint32_t)> start{ MissionSelection::StartMission };
-                start(0);
+                static constexpr blackout::GFunction<void(std::uint32_t)> s_Start{ MissionSelection::StartMission };
+                s_Start(0);
                 return true;
             }
             return false;
@@ -98,7 +98,7 @@ namespace gameplay
         {
             s_Instance.loadWeapon(*cpu, base);
         }, &self.m_LoadWeapon) &&
-               api.publishService("gameplay.blackops.screen.1", &menu);
+               api.publishService("gameplay.blackops.screen.1", &s_Menu);
     }
     void BlackOps::release()
     {

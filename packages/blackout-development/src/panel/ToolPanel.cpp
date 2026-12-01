@@ -23,8 +23,8 @@ namespace development
             return false;
         self.m_Directory = &*dir;
         self.m_Panels = api.acquireService(blackout::HUDPanelsService);
-        static constexpr blackout::HUDLayer layer{ visible, draw };
-        if (self.m_Panels.Interface && api.publishService("hud.layer.blackout-development", &layer))
+        static constexpr blackout::HUDLayer s_Layer{ visible, draw };
+        if (self.m_Panels.Interface && api.publishService("hud.layer.blackout-development", &s_Layer))
             return true;
         release();
         return false;

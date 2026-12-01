@@ -11,7 +11,7 @@ namespace development
 
     bool PickupSpawner::initialize(const blackout::ModAPI& api)
     {
-        return api.registerHook(AllocatePickup, allocate, &s_Allocate) != 0;
+        return api.registerHook(s_AllocatePickup, allocate, &s_Allocate) != 0;
     }
 
     void PickupSpawner::allocate(X86Context* cpu, std::uint8_t* base)
@@ -23,7 +23,7 @@ namespace development
 
     int PickupSpawner::spawn(std::uint32_t kind, std::uint32_t variant)
     {
-        const auto manager = *Manager;
+        const auto manager = *s_Manager;
         const blackout::GPointer<GameCamera> camera(FreeCamera::current());
         if (kind >= 5 || variant > 255 || !manager || !camera || !camera->Render || !camera->Render->Frame)
             return -1;
@@ -58,7 +58,7 @@ namespace development
             }
         } capture{ s_Result, s_Result };
         s_Result = &created;
-        Spawn.withRegisters({ { blackout::GuestRegister::EAX, manager } }, kind, variant, transform);
+        s_Spawn.withRegisters({ { blackout::GuestRegister::EAX, manager } }, kind, variant, transform);
         return created ? 1 : -2;
     }
 }
