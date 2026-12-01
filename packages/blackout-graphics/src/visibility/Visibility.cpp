@@ -1,8 +1,8 @@
 #include "Visibility.hpp"
 #include "VisibilityLayouts.hpp"
-#include "cpu/x86_context.h"
 #include <algorithm>
 #include <array>
+#include <blackout/Context.hpp>
 #include <blackout/GAllocator.hpp>
 #include <blackout/GuestProbe.hpp>
 #include <blackout/Preferences.hpp>

@@ -2,32 +2,31 @@
 
 Build native modules for the Blackout recompilation of **BLACK**, individually or together. Each module has its own manifest, CMake target and versioned `.bmod`. The `blackout-mods` target also creates `blackout-mods@<version>.bpack` containing those archives. [Blackout host and build prerequisites](https://github.com/raonygamer/blackout)
 
-## Source layout
+## Packages
 
-| Path | Contents |
+| Module | Contents |
 | --- | --- |
-| `host/` | Pinned Blackout host, SDK and build tools |
-| `packages/blackout-{runtime,core,ui,interface,symbols,audio,display,i18n,truetype}/` | Direct submodules shared with the host distribution |
-| `packages/blackout-{graphics,input,cinematics,decoders,gameplay,development}/` | Optional module sources maintained in this repository |
+| Graphics | MSAA, SMAA, filtering, draw distance and reload blur |
+| Gameplay | Black Ops mission options and M16A2 availability |
+| Development | Free camera, mission selection and development tools |
+| Enhanced FMVs | Movie catalog and 17 high-resolution replacements |
 
-The bundled TrueType module exposes shared font registration, layout, measurement and drawing. To include the original typefaces in a local build, set the CMake cache path `BLACKOUT_TRUETYPE_FONT_DIR` to your licensed font inputs.
+Each module is an ordinary directory under `packages/`. The checkout pins the public SDK and packaging tools in the `packages/blackout-runtime/` submodule. Building optional modules requires CMake 3.25+, Python 3, a C++23 compiler and the Windows x64 SDK. On Linux the cross-build uses LLVM and an xwin SDK with `XWIN_ROOT` set. [Toolchain setup](https://github.com/raonygamer/blackout#building)
 
 ## Build
-
-Clone recursively to fetch the pinned host and bundled modules. Put the extracted USA `default.xbe` in `host/assets/`. To include replacement cinematics, place your MP4s in `packages/blackout-cinematics/assets/videos/` before configuring.
 
 ```sh
 git clone --recurse-submodules https://github.com/raonygamer/blackout-mods.git
 cd blackout-mods
 cmake --preset linux-release
 cmake --build out/build/linux-release --target blackout-graphics --parallel 2
-cmake --build --preset linux-release --parallel 2
-cmake --install out/build/linux-release --prefix out/package
 ```
 
-The first build command creates just the Graphics package and its build prerequisites. The second builds the complete pack. On Windows use `windows-release` for the preset and build directory. On Linux configure the xwin toolchain as described in the host README. See each module’s README for its asset and dependency requirements.
+To build Graphics in isolation, configure `packages/blackout-graphics` as the CMake source directory. Supply `-DCMAKE_TOOLCHAIN_FILE="$PWD/packages/blackout-runtime/cmake/toolchains/xwin.cmake"` when cross-compiling from Linux. Each module finds the pinned SDK beside its directory. Set `BLACKOUT_RUNTIME_SOURCE` to use another SDK checkout.
 
-Import a `.bmod` or the full `.bpack` from **Options → Mods**. For a directory installation, copy `out/package/mods/` beside `BLACK.exe`. Bundles install in `mods/bundled/`. Optional modules install directly under `mods/`.
+To build the full collection, supply the MP4 files listed in `packages/blackout-enhanced-fmvs/assets/movies.json` under that module’s `assets/videos/` folder, then run `cmake --build --preset linux-release --parallel 2`. On Windows use the `windows-release` preset.
+
+Import a module’s `<id>@<version>.bmod` or the collection’s `blackout-mods@<version>.bpack` from **Options → Mods → Import**. The collection uses the Runtime supplied with Blackout.
 
 ## License
 

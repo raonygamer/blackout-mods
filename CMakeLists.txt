@@ -1,42 +1,23 @@
 cmake_minimum_required(VERSION 3.25)
-project(BlackoutMods VERSION 1.12.0 LANGUAGES C CXX)
-set(BLACKOUT_PACKAGES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packages")
-set(packages blackout-cinematics blackout-decoders blackout-symbols blackout-core blackout-audio blackout-ui blackout-display blackout-i18n blackout-graphics blackout-input blackout-interface blackout-gameplay blackout-development blackout-runtime blackout-truetype)
-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/host/CMakeLists.txt")
-    message(FATAL_ERROR "Initialize the host with git submodule update --init --recursive")
-endif()
-foreach(package IN LISTS packages)
-    if(NOT EXISTS "${BLACKOUT_PACKAGES_DIR}/${package}/mod.json")
-        message(FATAL_ERROR "Missing ${package}. Run git submodule update --init --recursive")
-    endif()
-endforeach()
+project(BlackoutMods VERSION 2.0.0 LANGUAGES CXX)
 
-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/host/assets/default.xbe")
-    message(FATAL_ERROR "Place your extracted BLACK executable at host/assets/default.xbe before configuring")
-endif()
-
-# Reuse the host's ABI headers, guest code generator and package build definitions.
-add_subdirectory(host host-build EXCLUDE_FROM_ALL)
+set(BLACKOUT_RUNTIME_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/packages/blackout-runtime" CACHE PATH "Blackout Runtime SDK source directory")
+include("${BLACKOUT_RUNTIME_SOURCE}/cmake/BlackoutSDK.cmake")
+set(packages blackout-graphics blackout-gameplay blackout-development blackout-enhanced-fmvs)
 set(archives)
+set(inputs)
 foreach(package IN LISTS packages)
-    get_property(archive TARGET ${package} PROPERTY BLACKOUT_ARCHIVE)
+    add_subdirectory("packages/${package}")
+    get_target_property(archive ${package} BLACKOUT_ARCHIVE)
     get_filename_component(filename "${archive}" NAME)
     list(APPEND archives "${filename}")
-    list(APPEND archivePaths "${archive}")
-    install(FILES "${archive}" DESTINATION .)
-    get_property(destination TARGET ${package} PROPERTY BLACKOUT_INSTALL_DIRECTORY)
-    install(FILES "$<TARGET_FILE:${package}-module>" "${BLACKOUT_PACKAGES_DIR}/${package}/mod.json" DESTINATION "${destination}")
-    get_property(assets TARGET ${package} PROPERTY BLACKOUT_ASSETS)
-    foreach(asset IN LISTS assets)
-        get_filename_component(directory "${asset}" DIRECTORY)
-        install(FILES "${CMAKE_BINARY_DIR}/${destination}/${asset}" DESTINATION "${destination}/${directory}")
-    endforeach()
+    list(APPEND inputs "${archive}")
 endforeach()
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
 set(bundle "${CMAKE_BINARY_DIR}/blackout-mods@${PROJECT_VERSION}.bpack")
 add_custom_command(OUTPUT "${bundle}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/host/cmake/pack.py" "${bundle}" ${archives}
-    DEPENDS ${archivePaths} "${CMAKE_CURRENT_SOURCE_DIR}/host/cmake/pack.py" "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt"
+    COMMAND "${Python3_EXECUTABLE}" "${BLACKOUT_RUNTIME_SOURCE}/cmake/pack.py" "${bundle}" ${archives}
+    DEPENDS ${inputs} "${BLACKOUT_RUNTIME_SOURCE}/cmake/pack.py" "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" VERBATIM)
 add_custom_target(blackout-mods ALL DEPENDS "${bundle}")
 add_dependencies(blackout-mods ${packages})

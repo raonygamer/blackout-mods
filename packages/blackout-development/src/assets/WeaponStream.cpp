@@ -1,5 +1,5 @@
 #include "WeaponStream.hpp"
-#include "cpu/x86_context.h"
+#include <blackout/Context.hpp>
 #include <blackout/ServiceRef.hpp>
 #include <cctype>
 #include <cstdio>

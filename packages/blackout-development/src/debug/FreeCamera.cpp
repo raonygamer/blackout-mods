@@ -1,8 +1,8 @@
 #include "FreeCamera.hpp"
-#include "cpu/x86_context.h"
-#include "game/layouts/GameState.hpp"
 #include <algorithm>
+#include <blackout/Context.hpp>
 #include <blackout/DevelopmentTools.hpp>
+#include <blackout/RetailGameState.hpp>
 #include <blackout/ServiceRef.hpp>
 #include <cmath>
 #define NOMINMAX

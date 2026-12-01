@@ -1,8 +1,8 @@
 #pragma once
-#include "game/layouts/FilmPlayer.hpp"
-#include "game/layouts/GameState.hpp"
 #include <algorithm>
 #include <blackout/GFunction.hpp>
+#include <blackout/RetailFilmPlayer.hpp>
+#include <blackout/RetailGameState.hpp>
 
 namespace development
 {

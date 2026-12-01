@@ -1,6 +1,6 @@
 #include "BlackOps.hpp"
 #include "MissionSelection.hpp"
-#include "cpu/x86_context.h"
+#include <blackout/Context.hpp>
 #include <blackout/GFunction.hpp>
 #include <blackout/OptionScreen.hpp>
 #include <blackout/Preferences.hpp>

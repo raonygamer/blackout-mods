@@ -1,7 +1,7 @@
 #include "PickupSpawner.hpp"
 #include "FreeCamera.hpp"
-#include "cpu/x86_context.h"
 #include <bit>
+#include <blackout/Context.hpp>
 #include <blackout/GAllocator.hpp>
 
 namespace development

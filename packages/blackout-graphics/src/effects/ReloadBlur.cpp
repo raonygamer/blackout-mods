@@ -1,6 +1,9 @@
 #include "ReloadBlur.hpp"
 #include <atomic>
+#include <blackout/Context.hpp>
+#include <blackout/GPointer.hpp>
 #include <blackout/GuestProbe.hpp>
+#include <blackout/Padding.hpp>
 #include <blackout/Preferences.hpp>
 #include <blackout/ServiceRef.hpp>
 #include <blackout/SettingValues.hpp>
@@ -10,6 +13,12 @@ namespace graphics
 {
     namespace
     {
+        struct ReloadAnimation
+        {
+            static constexpr blackout::GPointer<const float> FrameSeconds{ 0x2F3A38 };
+            blackout::Padding<0x1C> BeforeDuration;
+            float Frames;
+        };
         std::atomic<bool> s_Enabled{ true };
         const blackout::ModAPI* s_API{};
         void store(bool enabled)
@@ -41,6 +50,11 @@ namespace graphics
         {
             store(true);
         } };
-        return s_Hook.publish(api, "ReloadBlur") && api.publishService(ValuesService, &s_Values);
+        static constexpr blackout::GuestProbe s_Duration{ [](X86Context& cpu)
+        {
+            cpu.xmm[0].f[0] = blackout::GPointer<ReloadAnimation>(cpu.ecx)->Frames * *ReloadAnimation::FrameSeconds;
+            return true;
+        } };
+        return blackout::bindGuestMemory(api) && s_Duration.publish(api, "ReloadBlurHold") && s_Hook.publish(api, "ReloadBlur") && api.publishService(ValuesService, &s_Values);
     }
 }

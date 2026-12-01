@@ -1,6 +1,6 @@
 #pragma once
-#include "game/layouts/GameState.hpp"
 #include <algorithm>
+#include <blackout/RetailGameState.hpp>
 
 namespace gameplay
 {

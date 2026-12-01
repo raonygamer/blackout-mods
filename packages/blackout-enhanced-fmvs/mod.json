@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "api_version": 2,
+  "id": "blackout-enhanced-fmvs",
+  "uuid": "b367c3ac-f577-4674-9d94-a9b054bd8b85",
+  "name": "Enhanced FMVs",
+  "version": "1.0.0",
+  "author": "rydev",
+  "description": "Replaces the original movies with the enhanced 60 FPS collection.",
+  "dependencies": [
+    {
+      "id": "blackout-runtime",
+      "version": "^2.0.0"
+    }
+  ],
+  "default_enabled": true,
+  "requires_restart": true
+}

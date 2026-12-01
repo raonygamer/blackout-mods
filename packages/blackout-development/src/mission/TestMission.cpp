@@ -1,7 +1,7 @@
 #include "TestMission.hpp"
 #include "MissionFrontend.hpp"
-#include "cpu/x86_context.h"
-#include "game/layouts/FilmDefinition.hpp"
+#include <blackout/Context.hpp>
+#include <blackout/RetailFilmDefinition.hpp>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

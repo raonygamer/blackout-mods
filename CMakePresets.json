@@ -18,7 +18,7 @@
       "name": "linux-release",
       "generator": "Unix Makefiles",
       "binaryDir": "${sourceDir}/out/build/linux-release",
-      "toolchainFile": "${sourceDir}/host/cmake/toolchains/xwin.cmake",
+      "toolchainFile": "${sourceDir}/packages/blackout-runtime/cmake/toolchains/xwin.cmake",
       "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"},
       "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux"}
     }
