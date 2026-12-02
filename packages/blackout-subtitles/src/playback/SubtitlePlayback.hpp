@@ -37,7 +37,7 @@ namespace subtitles
         std::optional<SubtitleLibrary> m_Translation;
         std::atomic<bool> m_Dirty{ true };
         std::filesystem::path m_SelectedFile;
-        std::string m_Language, m_PrimaryLanguage;
+        std::string m_Language;
         void start(blackout::GPointer<SpeechBank> bank, blackout::GPointer<SpeechEntry> entry, std::uint32_t voice, bool shared);
         void stop(std::uint32_t voice);
         std::array<Channel, 2> m_Channels{};

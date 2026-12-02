@@ -28,6 +28,17 @@ int main(int argc, char** argv)
     {
         assert(false);
     };
+    const auto partial = directory / "partial.json";
+    std::ofstream(partial) << R"({"format":"black-subtitles","version":1,"banks":{
+"/levels/level_05/spch_EN.bks":{"clips":[
+{"id":"m05-034","tracks":{"pt":{"cues":[{"start_ms":0,"end_ms":900,"text":"Trinta e quatro"}]}}},
+{"id":"m05-026","tracks":{"pt":{"cues":[{"start_ms":0,"end_ms":300,"text":"Vinte e seis"}]}}}]},
+"/levels/global/Speech.bks":{"clips":[{"id":"g-0007","tracks":{"en":{"cues":[{"start_ms":0,"end_ms":300,"text":"Seven"}]}}}]}}})";
+    const subtitles::SubtitleLibrary translation(api, partial, "pt-BR");
+    assert(!translation.find(5, 0) && !translation.find(5, 1) && !translation.find(5, 33));
+    assert(translation.find(5, 26)->Cues.front().Words.front().Text == "Vinte");
+    assert(translation.find(5, 34)->Cues.front().Words.size() == 3);
+    assert(!translation.find(9, 0) && translation.find(9, 7)->Cues.front().Words.front().Text == "Seven");
     api.RegisterHook = [](void*, std::uint32_t address, blackout::GuestFunction hook, blackout::GuestFunction* original) -> blackout::Handle
     {
         *original = [](X86Context* cpu, std::uint8_t*)

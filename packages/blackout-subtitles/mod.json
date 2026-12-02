@@ -4,7 +4,7 @@
   "id": "blackout-subtitles",
   "uuid": "178d0126-c6ad-4142-bca7-b0a1f2a9ca4c",
   "name": "Subtitles",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "rydev",
   "description": "Timed dialogue and enemy speech subtitles with speaker labels and word highlighting.",
   "dependencies": [

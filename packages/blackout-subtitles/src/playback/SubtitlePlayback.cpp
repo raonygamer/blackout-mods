@@ -20,14 +20,10 @@ namespace subtitles
         const auto file = locale ? std::filesystem::u8path(locale->resource("blackout-subtitles/dialogue", blackout::LocalizationDomain::Interface)) : std::filesystem::path{};
         const auto base = m_Directory / "assets" / "subtitles.en_US.json";
         const bool external = !file.empty() && file.lexically_normal() != base.lexically_normal();
-        const std::string primaryLanguage = external ? "en" : language;
-        if (!m_Library || primaryLanguage != m_PrimaryLanguage)
-        {
-            m_Library.emplace(*m_API, base, primaryLanguage);
-            m_PrimaryLanguage = primaryLanguage;
-        }
-        if (language == m_Language && file == m_SelectedFile)
+        if (m_Library && language == m_Language && file == m_SelectedFile)
             return;
+        if (!m_Library || language != m_Language)
+            m_Library.emplace(*m_API, base, language);
         m_Language = language;
         m_SelectedFile = file;
         m_Translation.reset();
@@ -102,7 +98,11 @@ namespace subtitles
             {
                 if (elapsed >= cue.Start && elapsed < cue.End)
                 {
-                    captions[i] = { &cue, &clip.Speaker, elapsed };
+                    const auto* speaker = &clip.Speaker;
+                    if (speaker->empty() && m_Translation)
+                        if (const auto* original = m_Library->find(channel.Bank, channel.Index))
+                            speaker = &original->Speaker;
+                    captions[i] = { &cue, speaker, elapsed };
                     break;
                 }
             }

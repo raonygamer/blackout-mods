@@ -2,6 +2,7 @@
 #include <blackout/ModAPI.hpp>
 #include <blackout/SubtitleProvider.hpp>
 #include <filesystem>
+#include <unordered_map>
 
 namespace subtitles
 {
@@ -19,6 +20,6 @@ namespace subtitles
         const Clip* find(unsigned bank, unsigned index) const;
 
     private:
-        std::array<std::vector<Clip>, SharedBank + 1> m_Banks;
+        std::array<std::unordered_map<unsigned, Clip>, SharedBank + 1> m_Banks;
     };
 }
