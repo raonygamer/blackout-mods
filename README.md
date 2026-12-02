@@ -9,7 +9,7 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 | Graphics | MSAA, SMAA, filtering, draw distance and reload blur |
 | Gameplay | Black Ops mission options and M16A2 availability |
 | Development | Free camera, mission selection and development tools |
-| Enhanced FMVs | Movie catalog and 17 high-resolution replacements |
+| Enhanced FMVs | 17 high-resolution replacement movies |
 
 Each module is an ordinary directory under `packages/`. The checkout pins the public SDK and packaging tools in the `packages/blackout-runtime/` submodule. Building optional modules requires CMake 3.25+, Python 3, a C++23 compiler and the Windows x64 SDK. On Linux the cross-build uses LLVM and an xwin SDK with `XWIN_ROOT` set. [Toolchain setup](https://github.com/raonygamer/blackout#building)
 
@@ -24,7 +24,7 @@ cmake --build out/build/linux-release --target blackout-graphics --parallel 2
 
 To build Graphics in isolation, configure `packages/blackout-graphics` as the CMake source directory. Supply `-DCMAKE_TOOLCHAIN_FILE="$PWD/packages/blackout-runtime/cmake/toolchains/xwin.cmake"` when cross-compiling from Linux. Each module finds the pinned SDK beside its directory. Set `BLACKOUT_RUNTIME_SOURCE` to use another SDK checkout.
 
-To build the full collection, supply the MP4 files listed in `packages/blackout-enhanced-fmvs/assets/movies.json` under that module’s `assets/videos/` folder, then run `cmake --build --preset linux-release --parallel 2`. On Windows use the `windows-release` preset.
+To build the full collection, install Git LFS and run `git lfs pull` to fetch the enhanced movies, then run `cmake --build --preset linux-release --parallel 2`. On Windows use the `windows-release` preset.
 
 Import a module’s `<id>@<version>.bmod` or the collection’s `blackout-mods@<version>.bpack` from **Options → Mods → Import**. The collection uses the Runtime supplied with Blackout.
 
