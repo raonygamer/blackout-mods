@@ -21,7 +21,7 @@ namespace gameplay
         if (*returnAddress == MissionSelection::AfterDifficultySelection && game &&
             MissionSelection::available(*game))
         {
-            if (static_cast<const blackout::NativeOptions*>(m_UI.Interface)->open("gameplay.blackops.screen.1"))
+            if (static_cast<const blackout::NativeOptions*>(m_UI.Interface)->open("gameplay.blackops.screen.1", Continue))
             {
                 cpu.esp += sizeof(std::uint32_t);
                 return;
@@ -94,21 +94,21 @@ namespace gameplay
             return false;
         self.readPreference(directory);
         static constexpr blackout::OptionScreen s_Menu{
-            "MISSION LOADOUT", "Difficulty", nullptr, 2,
+            "MISSION LOADOUT", "Difficulty", nullptr, RowCount,
             [](size_t row) -> blackout::OptionRow
         {
-            if (row == 0)
+            if (row == Continue)
                 return { "CONTINUE", "" };
             return { "ENABLE M16A2", s_Instance.m_Rifle ? "ON" : "OFF" };
         },
             [](size_t row, blackout::OptionAction input)
         {
-            if (row == 1)
+            if (row == Rifle)
             {
                 s_Instance.toggle();
                 return true;
             }
-            if (row == 0 && input == blackout::OptionAction::Confirm)
+            if (row == Continue && input == blackout::OptionAction::Confirm)
             {
                 static constexpr blackout::GFunction<void(std::uint32_t)> s_Start{ MissionSelection::StartMission };
                 s_Start(0);

@@ -10,6 +10,13 @@ namespace gameplay
         static bool publish(const blackout::ModAPI& api, const char* directory);
 
     private:
+        enum LoadoutRow : std::size_t
+        {
+            Rifle,
+            Continue,
+            RowCount
+        };
+
         static BlackOps s_Instance;
         void readPreference(const char* directory);
         bool savePreference(bool enabled) const;
