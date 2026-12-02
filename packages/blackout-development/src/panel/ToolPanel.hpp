@@ -1,6 +1,8 @@
 #pragma once
 #include "ActionList.hpp"
+#include "AreaPanel.hpp"
 #include <blackout/DevelopmentTools.hpp>
+
 namespace development
 {
     class ToolPanel
@@ -18,6 +20,7 @@ namespace development
         ActionList m_Actions;
         std::vector<blackout::PanelRow> m_Rows;
         std::vector<const char*> m_Pickups;
+        AreaPanel m_Areas;
         std::size_t m_Kind{};
         unsigned m_Variant{};
         static bool visible();

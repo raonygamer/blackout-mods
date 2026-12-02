@@ -3,6 +3,7 @@
 #include "debug/PickupCatalog.hpp"
 #include "debug/PickupSpawner.hpp"
 #include "debug/ToolInput.hpp"
+#include "mission/MissionAreas.hpp"
 #include "mission/MissionSelection.hpp"
 #include "mission/TestMission.hpp"
 #include "panel/ToolPanel.hpp"
@@ -13,7 +14,7 @@ BLACKOUT_EXPORT bool BlackoutLoad(const blackout::ModAPI* api, const char* direc
     if (!api || api->Version != blackout::APIVersion || api->Size < sizeof(*api))
         return false;
 #ifdef BLACK_ENABLE_DEBUG_TOOLS
-    if (!development::MissionSelection::initialize(*api) || !development::TestMission::initialize(*api) || !development::WeaponStream::initialize(*api))
+    if (!development::MissionAreas::initialize(*api) || !development::MissionSelection::initialize(*api) || !development::TestMission::initialize(*api) || !development::WeaponStream::initialize(*api))
         return false;
     if (!development::PickupCatalog::initialize(*api) || !development::PickupSpawner::initialize(*api) || !development::FreeCamera::initialize(*api) || !development::ToolInput::publish(*api) || !development::ToolPanel::publish(*api))
         return false;
@@ -26,6 +27,7 @@ BLACKOUT_EXPORT void BlackoutUnload()
 {
     development::ToolPanel::release();
 }
+
 BLACKOUT_EXPORT void BlackoutEvent(const blackout::EventInfo* event)
 {
     if (!event)
@@ -35,6 +37,7 @@ BLACKOUT_EXPORT void BlackoutEvent(const blackout::EventInfo* event)
         development::FreeCamera::update(event->Gameplay, event->Focused);
         if (event->Gameplay)
             development::PickupCatalog::update();
+        development::MissionAreas::update(event->Gameplay);
         development::MissionSelection::update(event->Gameplay);
         if (!event->Gameplay)
             development::TestMission::update();
@@ -44,6 +47,7 @@ BLACKOUT_EXPORT void BlackoutEvent(const blackout::EventInfo* event)
         development::PickupCatalog::clear();
         development::FreeCamera::reset();
         development::MissionSelection::clear();
+        development::MissionAreas::clear();
     }
 }
 #endif

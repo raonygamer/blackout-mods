@@ -5,15 +5,18 @@
 #include <array>
 #include <blackout/ServiceRef.hpp>
 #include <cstdio>
+
 namespace development
 {
     ToolPanel ToolPanel::s_Instance;
+
     namespace
     {
         constexpr std::array s_Categories{ "Health", "Ammunition", "Weapons", "Objective items", "Suppressors" };
         constexpr const char* s_FlightHelp = "WASD + mouse to fly. Space/Ctrl move vertically. Shift moves four times faster.";
         constexpr const char* s_PickupHelp = "Spawns three units ahead of the camera. A full pool recycles a pickup.";
     }
+
     bool ToolPanel::publish(const blackout::ModAPI& api)
     {
         auto& self = s_Instance;
@@ -29,6 +32,7 @@ namespace development
         release();
         return false;
     }
+
     void ToolPanel::release()
     {
         auto& self = s_Instance;
@@ -36,6 +40,7 @@ namespace development
             self.m_API->releaseService(self.m_Panels);
         self.m_Panels = {};
     }
+
     bool ToolPanel::visible()
     {
         const bool panel = FreeCamera::panelOpen();
@@ -43,6 +48,7 @@ namespace development
             s_Instance.m_State = {};
         return panel || FreeCamera::flying();
     }
+
     void ToolPanel::draw(const blackout::HUDCanvas& canvas)
     {
         auto& self = s_Instance;
@@ -56,6 +62,7 @@ namespace development
             s_Instance.show(*static_cast<const blackout::HUDCanvas*>(context), view);
         });
     }
+
     void ToolPanel::show(const blackout::HUDCanvas& canvas, const blackout::PickupView& pickups)
     {
         using enum blackout::PanelControl;
@@ -67,6 +74,8 @@ namespace development
         m_Rows.push_back({ "Fly camera (F6)", FreeCamera::flying() ? "ON" : "OFF", s_FlightHelp, Action, ready });
         m_Rows.push_back({ "Flight speed", value, s_FlightHelp, Slider, ready, (speed - .5f) / 79.5f });
         m_Actions.append(*m_API, *m_Directory, m_Rows, ready);
+        const auto areaRow = m_Rows.size();
+        m_Areas.append(m_Rows, ready);
         const auto pickupRow = m_Rows.size();
         m_Rows.push_back({ "Pickup category", s_Categories[m_Kind], s_PickupHelp, Choice, true, 0, s_Categories.data(), s_Categories.size(), m_Kind });
         m_Pickups.clear();
@@ -85,7 +94,8 @@ namespace development
         const char* feedback = pickups.Result == 1 ? "Pickup spawned." : pickups.Result == -1 ? "Pickup unavailable."
                                                                      : pickups.Result == -2   ? "The game could not allocate or recycle a pickup."
                                                                                               : "";
-        std::snprintf(status, sizeof(status), "%zu pickups available in this level. %s", pickups.Count, feedback);
+        if (*feedback || !m_Areas.status(status, sizeof(status)))
+            std::snprintf(status, sizeof(status), "%zu pickups available in this level. %s", pickups.Count, feedback);
         const blackout::PanelView view{ "Debug tools (F7)", m_Rows.data(), m_Rows.size(), ready ? status : "Controls become available during gameplay." };
         const auto result = static_cast<const blackout::HUDPanels*>(m_Panels.Interface)->draw(canvas, view, m_State);
         using enum blackout::PanelEvent;
@@ -100,13 +110,18 @@ namespace development
             FreeCamera::setFlying(!FreeCamera::flying());
         else if (result.Row == 1 && result.Event == SetFraction)
             FreeCamera::setSpeed(.5f + 79.5f * result.Fraction);
-        else if (result.Row >= 2 && result.Row < pickupRow)
+        else if (result.Row >= 2 && result.Row < areaRow)
         {
             if (m_Actions.apply(*m_API, result.Row - 2, result))
             {
                 FreeCamera::setFlying(false);
                 FreeCamera::setPanel(false);
             }
+        }
+        else if (result.Row >= areaRow && result.Row < pickupRow && m_Areas.apply(result, result.Row - areaRow))
+        {
+            FreeCamera::setFlying(false);
+            FreeCamera::setPanel(false);
         }
         else if (result.Row == pickupRow && result.Event == Select)
         {
