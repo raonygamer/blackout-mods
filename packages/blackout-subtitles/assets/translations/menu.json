@@ -1,0 +1,18 @@
+{
+  "keys": {
+    "blackout-subtitles/subtitles": "SUBTITLES",
+    "blackout-subtitles/show_subtitles": "SHOW SUBTITLES",
+    "blackout-subtitles/subtitle_background": "SUBTITLE BACKGROUND",
+    "blackout-subtitles/text_size": "TEXT SIZE",
+    "blackout-subtitles/emphasize_current_word": "EMPHASIZE CURRENT WORD",
+    "blackout-subtitles/enemy_subtitles": "ENEMY SUBTITLES"
+  },
+  "resources": [
+    {
+      "key": "blackout-subtitles/dialogue",
+      "language": "en",
+      "domain": "interface",
+      "path": "assets/subtitles.en_US.json"
+    }
+  ]
+}
