@@ -4,7 +4,7 @@
   "id": "blackout-development",
   "uuid": "b0a616e3-0b70-40c4-bebe-d348e81bb2c3",
   "name": "Development",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "author": "rydev",
   "description": "Developer controls for mission testing and movement.",
   "dependencies": [

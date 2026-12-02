@@ -1,14 +1,11 @@
 #include "TestMission.hpp"
 #include "MissionFrontend.hpp"
-#include <blackout/Context.hpp>
-#include <blackout/RetailFilmDefinition.hpp>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 namespace development
 {
-    blackout::GuestFunction TestMission::s_FilmTick;
     const blackout::ModAPI* TestMission::s_API;
     std::uint8_t TestMission::s_Level;
     bool TestMission::s_Started;
@@ -18,8 +15,7 @@ namespace development
         const char* test = std::getenv("BLACK_TEST_MISSION");
         if (!test || std::strcmp(test, "1"))
             return true;
-        constexpr std::uint32_t filmTick = 0x209DC0;
-        if (!blackout::bindGuestMemory(api) || !api.registerHook(filmTick, tickFilm, &s_FilmTick))
+        if (!blackout::bindGuestMemory(api))
             return false;
         if (const char* level = std::getenv("BLACK_TEST_LEVEL"))
         {
@@ -33,42 +29,36 @@ namespace development
         return true;
     }
 
-    void TestMission::tickFilm(X86Context* cpu, std::uint8_t* base)
-    {
-        // At the frontend call site EBP is the frontend and EAX its embedded player.
-        constexpr std::uint32_t afterFrontendFilmTick = 0x20F0E6;
-        if (*blackout::GPointer<std::uint32_t>(cpu->esp) == afterFrontendFilmTick)
-        {
-            auto& scene = *blackout::GPointer<retail::FilmFrontend>(cpu->ebp);
-            const bool background = retail::FilmDefinition::background(retail::FilmDefinition::Table.resolve(), scene.FilmIndex);
-            if (!background && scene.Player.State >= 2 && scene.Player.State <= scene.Player.Playing)
-                scene.Player.StopRequested = 1;
-        }
-        s_FilmTick(cpu, base);
-    }
-
     void TestMission::update()
     {
-        if (!s_API || s_Started)
+        if (!s_API)
             return;
         auto game = *retail::Game::Current;
+        if (!game || !game->inFrontend())
+            return;
+        game->Frontend.requestSkip();
+        if (s_Started)
+            return;
         auto menu = *MissionFrontend::Current;
-        if (!game || !menu || !game->inFrontend() || !menu->canStart())
+        if (!menu || !menu->canStart())
             return;
         if (!*ControllerManager::InputMap)
         {
             auto devices = *ControllerManager::Current;
             if (!devices || !devices->First.Connected)
                 return;
+
             struct ButtonPulse
             {
                 std::uint16_t& Buttons;
                 std::uint16_t Saved;
+
                 ~ButtonPulse()
                 {
                     Buttons = Saved;
                 }
             } pulse{ devices->First.Pressed, devices->First.Pressed };
+
             pulse.Buttons = 0x10;
             ControllerManager::BindStart();
             return;
