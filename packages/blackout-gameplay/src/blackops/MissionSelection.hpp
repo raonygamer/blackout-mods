@@ -1,5 +1,5 @@
 #pragma once
-#include <algorithm>
+
 #include <blackout/RetailGameState.hpp>
 
 namespace gameplay
@@ -17,6 +17,9 @@ namespace gameplay
         static constexpr unsigned BlackOpsDifficulty = 3;
         static constexpr blackout::GPointer<std::uint8_t> MissionIDs{ 0x288648 };
         static constexpr blackout::GPointer<MissionUnlock> Unlocks{ 0x2D0D9E };
+        // The retail loadout checks the final Black Ops mission result for the campaign reward.
+        static constexpr blackout::GPointer<const std::int32_t> FinalBlackOpsResult{ 0x2D1164 };
+        static constexpr std::int32_t Completed = 2;
         static constexpr std::uint32_t StartMission = 0x124CF0;
         static constexpr std::uint32_t LoadWeapon = 0x1F3CC0;
         static constexpr std::uint32_t AfterDifficultySelection = 0x124F22;
@@ -24,9 +27,11 @@ namespace gameplay
 
         static bool available(const retail::Game& game)
         {
+            if (game.Difficulty > BlackOpsDifficulty || (game.Difficulty != BlackOpsDifficulty && *FinalBlackOpsResult < Completed))
+                return false;
             for (unsigned i = 0; i < MissionCount; ++i)
                 if (MissionIDs[i] == game.Level)
-                    return Unlocks[BlackOpsDifficulty * MissionCount + i].Enabled == 1;
+                    return Unlocks[game.Difficulty * MissionCount + i].Enabled == 1;
             return false;
         }
     };

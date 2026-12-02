@@ -2,9 +2,13 @@
 #include "MissionSelection.hpp"
 #include <blackout/Context.hpp>
 #include <blackout/GFunction.hpp>
+#include <blackout/JSONPreferences.hpp>
 #include <blackout/OptionScreen.hpp>
 #include <blackout/Preferences.hpp>
+#include <blackout/ServiceRef.hpp>
+#include <filesystem>
 #include <fstream>
+#include <string_view>
 
 namespace gameplay
 {
@@ -15,7 +19,7 @@ namespace gameplay
         auto game = *retail::Game::Current;
         blackout::GPointer<std::uint32_t> returnAddress(cpu.esp);
         if (*returnAddress == MissionSelection::AfterDifficultySelection && game &&
-            game->Difficulty == MissionSelection::BlackOpsDifficulty && MissionSelection::available(*game))
+            MissionSelection::available(*game))
         {
             if (static_cast<const blackout::NativeOptions*>(m_UI.Interface)->open("gameplay.blackops.screen.1"))
             {
@@ -31,9 +35,8 @@ namespace gameplay
         blackout::GPointer<std::uint32_t> returnAddress(cpu.esp);
         if (*returnAddress == MissionSelection::AfterLoadoutSelection && !m_Rifle)
         {
-            auto game = *retail::Game::Current;
             auto world = *retail::World::Current;
-            if (game && world && game->Difficulty == MissionSelection::BlackOpsDifficulty)
+            if (world)
                 world->M16A2Enabled = 0;
         }
         m_LoadWeapon(&cpu, base);
@@ -41,8 +44,43 @@ namespace gameplay
 
     void BlackOps::toggle()
     {
-        m_Rifle = !m_Rifle;
-        std::ofstream(m_Preference) << int(m_Rifle);
+        if (savePreference(!m_Rifle))
+            m_Rifle = !m_Rifle;
+    }
+
+    bool BlackOps::savePreference(bool enabled) const
+    {
+        blackout::ServiceRef<blackout::JSONPreferences> storage(*m_API, blackout::JSONPreferencesService);
+        if (storage && storage->merge(*m_API, enabled ? R"({"m16a2":true})" : R"({"m16a2":false})") == blackout::PreferenceResult::Success)
+            return true;
+        m_API->log("Could not save the M16A2 preference");
+        return false;
+    }
+
+    void BlackOps::readPreference(const char* directory)
+    {
+        blackout::ServiceRef<blackout::JSONPreferences> storage(*m_API, blackout::JSONPreferencesService);
+        m_Rifle = true;
+        if (!storage)
+            return;
+        const auto result = storage->read(*m_API, "/m16a2", &m_Rifle, [](void* target, const char* bytes, std::size_t length)
+        {
+            const std::string_view value(bytes, length);
+            if (value == "true" || value == "false")
+                *static_cast<bool*>(target) = value == "true";
+        });
+        if (result != blackout::PreferenceResult::Missing)
+            return;
+        int enabled;
+        if (std::ifstream(std::filesystem::u8path(directory) / "m16a2.txt") >> enabled)
+            m_Rifle = enabled != 0;
+        else if (blackout::ServiceRef<blackout::Preferences> legacy(*m_API, blackout::PreferencesService); legacy)
+        {
+            blackout::Preference saved[]{ { "black_ops_m16a2", blackout::PreferenceType::Boolean, 1 } };
+            legacy->read(saved);
+            m_Rifle = saved[0].Value != 0;
+        }
+        savePreference(m_Rifle);
     }
 
     bool BlackOps::publish(const blackout::ModAPI& api, const char* directory)
@@ -54,34 +92,23 @@ namespace gameplay
         self.m_UI = api.acquireService(blackout::NativeOptionsService);
         if (!self.m_UI.Interface)
             return false;
-        self.m_Preference = std::filesystem::u8path(directory) / "m16a2.txt";
-        int enabled;
-        if (std::ifstream(self.m_Preference) >> enabled)
-            self.m_Rifle = enabled != 0;
-        else if (auto lease = api.acquireService(blackout::PreferencesService); lease.Interface)
-        {
-            // Older installations kept this choice in black.toml before per-module persistence.
-            blackout::Preference saved[] = { { "black_ops_m16a2", blackout::PreferenceType::Boolean, 1 } };
-            static_cast<const blackout::Preferences*>(lease.Interface)->read(saved);
-            self.m_Rifle = saved[0].Value != 0;
-            api.releaseService(lease);
-        }
+        self.readPreference(directory);
         static constexpr blackout::OptionScreen s_Menu{
-            "BLACK OPS", "Difficulty", "blackPoint", 2,
+            "MISSION LOADOUT", "Difficulty", nullptr, 2,
             [](size_t row) -> blackout::OptionRow
         {
-            if (!row)
-                return { "ENABLE M16A2", s_Instance.m_Rifle ? "ON" : "OFF" };
-            return { "CONTINUE", "" };
+            if (row == 0)
+                return { "CONTINUE", "" };
+            return { "ENABLE M16A2", s_Instance.m_Rifle ? "ON" : "OFF" };
         },
             [](size_t row, blackout::OptionAction input)
         {
-            if (row == 0)
+            if (row == 1)
             {
                 s_Instance.toggle();
                 return true;
             }
-            if (row == 1 && input == blackout::OptionAction::Confirm)
+            if (row == 0 && input == blackout::OptionAction::Confirm)
             {
                 static constexpr blackout::GFunction<void(std::uint32_t)> s_Start{ MissionSelection::StartMission };
                 s_Start(0);

@@ -1,6 +1,6 @@
 # Blackout Gameplay
 
-Black Ops mission options and the optional M16A2.
+The mission loadout screen opens on Continue. On Black Ops, or on any available mission difficulty after earning the campaign-wide M16A2, you can switch the rifle on or off. Gameplay remembers the last choice in its JSON preferences.
 
 ## Building the package
 

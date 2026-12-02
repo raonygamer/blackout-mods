@@ -1,6 +1,5 @@
 #pragma once
 #include <blackout/ModAPI.hpp>
-#include <filesystem>
 
 namespace gameplay
 {
@@ -12,7 +11,8 @@ namespace gameplay
 
     private:
         static BlackOps s_Instance;
-        std::filesystem::path m_Preference;
+        void readPreference(const char* directory);
+        bool savePreference(bool enabled) const;
         const blackout::ModAPI* m_API{};
         blackout::ServiceLease m_UI{};
         bool m_Rifle = true;
