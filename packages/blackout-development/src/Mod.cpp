@@ -3,6 +3,7 @@
 #include "debug/PickupCatalog.hpp"
 #include "debug/PickupSpawner.hpp"
 #include "debug/ToolInput.hpp"
+#include "diagnostics/FrameCapture.hpp"
 #include "mission/MissionAreas.hpp"
 #include "mission/MissionSelection.hpp"
 #include "mission/TestMission.hpp"
@@ -16,7 +17,7 @@ BLACKOUT_EXPORT bool BlackoutLoad(const blackout::ModAPI* api, const char* direc
 #ifdef BLACK_ENABLE_DEBUG_TOOLS
     if (!development::MissionAreas::initialize(*api) || !development::MissionSelection::initialize(*api) || !development::TestMission::initialize(*api) || !development::WeaponStream::initialize(*api))
         return false;
-    if (!development::PickupCatalog::initialize(*api) || !development::PickupSpawner::initialize(*api) || !development::FreeCamera::initialize(*api) || !development::ToolInput::publish(*api) || !development::ToolPanel::publish(*api))
+    if (!development::PickupCatalog::initialize(*api) || !development::PickupSpawner::initialize(*api) || !development::FreeCamera::initialize(*api) || !development::ToolInput::publish(*api) || !development::FrameCapture::publish(*api) || !development::ToolPanel::publish(*api))
         return false;
 #endif
     return true;

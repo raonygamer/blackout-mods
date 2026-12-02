@@ -2,6 +2,10 @@
 
 Press F6 during gameplay to detach the camera. Use WASD and the mouse to fly, Space and Ctrl to move vertically, and Shift for faster movement. Press F6 again to return to the player. F7 opens the developer panel for flight speed, pickups and mission selection. Opening the panel holds the free camera in place.
 
+### Frame capture
+
+Set `XBE_CAPTURE_DIR` to an output directory, then press F3 to capture one rendered frame. A relative directory is resolved beside the game executable. For a repeatable capture, set `BLACK_CAPTURE_FRAME` to the desired presentation number. Each capture writes a draw and resource report, the translated shaders used in that frame, and BMP images of its render targets. Readback can briefly pause rendering during capture.
+
 ### Area tools
 
 Open **F7 → Mission area** during gameplay. The list comes from the current mission. It marks the current unit and any other loaded unit. The footer shows the player's unit and world coordinates.
