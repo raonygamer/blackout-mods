@@ -1,6 +1,6 @@
 # Blackout Graphics
 
-This optional module adds the Graphics page to Options. MSAA controls scene sample count and SMAA smooths scene edges. Enable AA UI to include menus and the HUD. AA UI defaults to off. Texture filtering controls sampling on surfaces viewed at an angle. Draw distance and reload blur apply during gameplay. The baseline renderer runs independently of this package.
+This optional module adds the Graphics page under Options → Display. MSAA controls scene sample count and SMAA smooths scene edges. Enable AA UI to include menus and the HUD. AA UI defaults to off. Texture filtering controls sampling on surfaces viewed at an angle. Graphics 1.4 uses Runtime 2.7’s guest probe service to adjust draw distance and reload blur during gameplay. The baseline renderer runs independently of this package.
 
 ## Building the package
 

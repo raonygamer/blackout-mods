@@ -16,12 +16,24 @@ namespace graphics
     {
         constexpr std::array s_Distances{ 1u, 2u, 4u, 8u, 12u, 16u };
         const blackout::ModAPI* s_API{};
+        blackout::GuestFunction s_InitializeLists{};
+
+        struct VisibilityQueries
+        {
+            // US retail mesh, object and particle culling comparisons.
+            static constexpr unsigned Distance[]{ 0x1C8427, 0x1CA677, 0x1D0FB1, 0x1CA942, 0x16086D, 0x17DAD3 };
+            static constexpr unsigned Limit[]{ 0x1CA69C, 0x1D0FD6, 0x1CA77A, 0x1CB465, 0x1D12C1, 0x16DF94, 0x15ADA8 };
+            static constexpr unsigned DistanceSquared = 0x16A1D8, CharacterDetail = 0x1C5655, PropLimit = 0x1CA65F;
+            static constexpr unsigned ParticleFade = 0x16DFFB, GroundCover = 0x160919;
+        };
+
         void persist(unsigned value)
         {
             if (blackout::ServiceRef<blackout::Preferences> prefs(*s_API, blackout::PreferencesService); prefs)
                 prefs->write({ "draw_distance", blackout::PreferenceType::Integer, value });
         }
     }
+
     std::atomic<unsigned> Visibility::s_Reach{ 1 };
 
     bool Visibility::particleFade(X86Context& cpu)
@@ -35,6 +47,7 @@ namespace graphics
             cpu.xmm[3].f[0] *= cpu.xmm[2].f[0] / cut;
         return true;
     }
+
     bool Visibility::groundCover(X86Context& cpu)
     {
         if (cpu.eax < std::extent_v<decltype(GroundCover::Patches)> || s_Reach <= 1)
@@ -51,13 +64,13 @@ namespace graphics
         }
         return true;
     }
-    bool Visibility::drawLists(X86Context&)
+
+    void Visibility::initializeLists(X86Context* cpu, std::uint8_t* base)
     {
+        const blackout::GPointer<DrawBuffers> buffers(cpu->eax);
+        s_InitializeLists(cpu, base);
         if (s_Reach <= 1)
-            return true;
-        auto display = *Display::Current;
-        if (!display)
-            return true;
+            return;
         constexpr std::array<unsigned, 4> capacity{ 4096, 0, 2048, 512 };
         // Draw storage is retained by the guest across scene resets. The restart-only
         // module reuses one allocation for the lifetime of the loaded image.
@@ -65,13 +78,13 @@ namespace graphics
         if (!s_Storage)
             s_Storage = blackout::GAllocator::allocate<std::byte>((4096 + 2048 + 512) * (sizeof(DrawRecord) + sizeof(SortRecord)));
         if (!s_Storage)
-            return true;
+            return;
         auto cursor = s_Storage;
         for (std::size_t i = 0; i < capacity.size(); ++i)
         {
             if (!capacity[i])
                 continue;
-            auto& list = display->Lists[i];
+            auto& list = buffers->Lists[i];
             list.Entries = blackout::GPointer<DrawRecord>(cursor.address());
             cursor += capacity[i] * sizeof(DrawRecord);
             if (list.Order)
@@ -79,8 +92,48 @@ namespace graphics
             cursor += capacity[i] * sizeof(SortRecord);
             list.Capacity = capacity[i];
         }
-        return true;
     }
+
+    bool Visibility::installQueries(const blackout::ModAPI& api)
+    {
+        blackout::ServiceRef<blackout::GuestProbes> probes(api, blackout::GuestProbesService);
+        if (!probes)
+            return false;
+        using Sites = VisibilityQueries;
+        const auto distance = [](X86Context& cpu)
+        {
+            cpu.xmm[0].f[0] /= s_Reach.load();
+            return true;
+        };
+        const auto limit = [](X86Context& cpu)
+        {
+            cpu.xmm[0].f[0] *= s_Reach.load();
+            return true;
+        };
+        for (const auto entry : Sites::Distance)
+            if (!probes->install(api, entry, distance))
+                return false;
+        for (const auto entry : Sites::Limit)
+            if (!probes->install(api, entry, limit))
+                return false;
+        return probes->install(api, Sites::DistanceSquared, [](X86Context& cpu)
+        {
+            const auto reach = s_Reach.load();
+            cpu.xmm[0].f[0] /= reach * reach;
+            return true;
+        }) && probes->install(api, Sites::PropLimit, [](X86Context& cpu)
+        {
+            const auto reach = s_Reach.load();
+            cpu.xmm[2].f[0] *= reach * reach;
+            return true;
+        }) && probes->install(api, Sites::CharacterDetail, [](X86Context& cpu)
+        {
+            cpu.xmm[1].f[0] /= s_Reach.load();
+            return true;
+        }) && probes->install(api, Sites::ParticleFade, particleFade) &&
+               probes->install(api, Sites::GroundCover, groundCover) && api.registerHook(DrawBuffers::Initialize, initializeLists, &s_InitializeLists);
+    }
+
     bool Visibility::publish(const blackout::ModAPI& api)
     {
         if (!blackout::bindGuestMemory(api))
@@ -96,46 +149,7 @@ namespace graphics
         {
             return std::abs(v - distance);
         });
-        struct Site
-        {
-            const char* Name;
-            blackout::GuestProbe Probe;
-        };
-        static constexpr Site s_Sites[]{
-            { "DistanceShorter", { [](X86Context& cpu)
-        {
-            cpu.xmm[0].f[0] /= s_Reach.load();
-            return true;
-        } } },
-            { "DistanceShorterSquared", { [](X86Context& cpu)
-        {
-            auto r = s_Reach.load();
-            cpu.xmm[0].f[0] /= r * r;
-            return true;
-        } } },
-            { "LimitLonger", { [](X86Context& cpu)
-        {
-            cpu.xmm[0].f[0] *= s_Reach.load();
-            return true;
-        } } },
-            { "CharacterDetail", { [](X86Context& cpu)
-        {
-            cpu.xmm[1].f[0] /= s_Reach.load();
-            return true;
-        } } },
-            { "PropLimit", { [](X86Context& cpu)
-        {
-            auto r = s_Reach.load();
-            cpu.xmm[2].f[0] *= r * r;
-            return true;
-        } } },
-            { "ParticleFade", { particleFade } },
-            { "GroundCoverFull", { groundCover } },
-            { "DrawListRoom", { drawLists } }
-        };
-        for (const auto& site : s_Sites)
-            if (!site.Probe.publish(api, site.Name))
-                return false;
+
         static constexpr blackout::SettingValues s_Values{ [](int, int step, char* text, std::size_t size)
         {
             auto reach = s_Reach.load();
@@ -155,6 +169,6 @@ namespace graphics
             s_Reach = 1;
             persist(1);
         } };
-        return api.publishService(ValuesService, &s_Values);
+        return installQueries(api) && api.publishService(ValuesService, &s_Values);
     }
 }

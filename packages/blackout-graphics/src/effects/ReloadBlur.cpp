@@ -15,12 +15,15 @@ namespace graphics
     {
         struct ReloadAnimation
         {
+            static constexpr unsigned BeginBlur = 0x17B239, EndBlur = 0x17B3AA, HoldDuration = 0x17B31C;
             static constexpr blackout::GPointer<const float> FrameSeconds{ 0x2F3A38 };
             blackout::Padding<0x1C> BeforeDuration;
             float Frames;
         };
+
         std::atomic<bool> s_Enabled{ true };
         const blackout::ModAPI* s_API{};
+
         void store(bool enabled)
         {
             if (blackout::ServiceRef<blackout::Preferences> prefs(*s_API, blackout::PreferencesService); prefs)
@@ -28,6 +31,7 @@ namespace graphics
             s_Enabled = enabled;
         }
     }
+
     bool ReloadBlur::publish(const blackout::ModAPI& api)
     {
         blackout::ServiceRef<blackout::Preferences> prefs(api, blackout::PreferencesService);
@@ -55,6 +59,6 @@ namespace graphics
             cpu.xmm[0].f[0] = blackout::GPointer<ReloadAnimation>(cpu.ecx)->Frames * *ReloadAnimation::FrameSeconds;
             return true;
         } };
-        return blackout::bindGuestMemory(api) && s_Duration.publish(api, "ReloadBlurHold") && s_Hook.publish(api, "ReloadBlur") && api.publishService(ValuesService, &s_Values);
+        return blackout::bindGuestMemory(api) && s_Duration.install(api, ReloadAnimation::HoldDuration) && s_Hook.install(api, ReloadAnimation::BeginBlur, ReloadAnimation::EndBlur) && api.publishService(ValuesService, &s_Values);
     }
 }

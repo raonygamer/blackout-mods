@@ -13,7 +13,8 @@ namespace graphics
     private:
         static bool particleFade(X86Context& cpu);
         static bool groundCover(X86Context& cpu);
-        static bool drawLists(X86Context& cpu);
+        static void initializeLists(X86Context* cpu, std::uint8_t* base);
+        static bool installQueries(const blackout::ModAPI& api);
         static std::atomic<unsigned> s_Reach;
     };
 }
