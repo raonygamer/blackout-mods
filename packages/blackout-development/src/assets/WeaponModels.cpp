@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include <utility>
+
 namespace development
 {
     namespace
@@ -17,6 +18,7 @@ namespace development
                 m_Stage(std::exchange(dictionaries, {}))
             {
             }
+
             ~ScopedDictionaries()
             {
                 m_Live = m_Stage;
@@ -27,6 +29,7 @@ namespace development
             ResourceDictionaries m_Stage;
         };
     }
+
     bool WeaponModels::retain(const blackout::ContiguousMemory& memory, GameResources& resources, std::span<const std::uint8_t> bytes)
     {
         if (!WeaponBundle::valid(bytes))
@@ -58,6 +61,7 @@ namespace development
         }
         return true;
     }
+
     bool WeaponModels::load(const blackout::ModAPI& api)
     {
         const auto resources = *GameResources::Current;
@@ -68,12 +72,14 @@ namespace development
         blackout::ServiceRef<blackout::ContiguousMemory> memory(api, blackout::ContiguousMemoryService);
         if (!disc || !memory || std::ranges::find(slots.Textures, nullptr) == slots.Textures.end() || std::ranges::find(slots.Geometry, nullptr) == slots.Geometry.end())
             return false;
+
         struct LoadContext
         {
             WeaponModels& Models;
             const blackout::ContiguousMemory& Memory;
             GameResources& Resources;
         } context{ *this, *memory, *resources };
+
         for (unsigned level : { 0u, 3u, 4u, 6u })
         {
             char path[80];
@@ -87,6 +93,7 @@ namespace development
         }
         return true;
     }
+
     void WeaponModels::supply(const blackout::ModAPI& api)
     {
         const auto manager = *PickupManager::Current;

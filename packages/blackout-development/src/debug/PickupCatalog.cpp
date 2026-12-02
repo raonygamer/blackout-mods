@@ -7,12 +7,14 @@
 namespace development
 {
     PickupCatalog PickupCatalog::s_Instance;
+
     bool PickupCatalog::initialize(const blackout::ModAPI& api)
     {
         static constexpr blackout::PickupTools s_Tools{ visit, request };
         s_Instance.m_API = &api;
         return api.publishService(blackout::PickupToolsService, &s_Tools);
     }
+
     void PickupCatalog::clear()
     {
         auto& self = s_Instance;
@@ -22,6 +24,7 @@ namespace development
         self.m_Result = 0;
         self.m_Refresh = {};
     }
+
     void PickupCatalog::visit(unsigned category, void* context, void (*visitor)(void*, const blackout::PickupView&))
     {
         if (!visitor || category >= 5)
@@ -44,6 +47,7 @@ namespace development
         }
         visitor(context, view);
     }
+
     bool PickupCatalog::request(unsigned category, unsigned variant, std::uint64_t generation)
     {
         auto& self = s_Instance;
@@ -57,6 +61,7 @@ namespace development
         self.m_Result = 0;
         return true;
     }
+
     void PickupCatalog::refresh(const PickupData& data)
     {
         static constexpr std::array s_Fallback{ "Health pickup", "Ammunition", "Weapon", "Objective item", "Suppressor" };
@@ -83,6 +88,7 @@ namespace development
         std::lock_guard lock(m_Mutex);
         m_Snapshot = std::move(snapshot);
     }
+
     void PickupCatalog::update()
     {
         if (!FreeCamera::panelOpen())

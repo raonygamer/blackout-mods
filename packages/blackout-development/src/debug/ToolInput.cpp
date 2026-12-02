@@ -24,6 +24,7 @@ namespace development
         }
         return true;
     }
+
     bool ToolInput::motion(int x, int y)
     {
         if (!FreeCamera::flying() || FreeCamera::panelOpen())
@@ -31,10 +32,12 @@ namespace development
         FreeCamera::motion(x, y);
         return true;
     }
+
     bool ToolInput::blocksGame()
     {
         return FreeCamera::flying() || FreeCamera::panelOpen();
     }
+
     bool ToolInput::publish(const blackout::ModAPI& api)
     {
         static constexpr blackout::InputCapture s_Capture{ key, motion, blocksGame, FreeCamera::panelOpen };

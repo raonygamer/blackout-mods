@@ -25,17 +25,20 @@ namespace development
             std::vector<std::string> Names;
             std::vector<blackout::PickupChoice> Choices;
         };
+
         struct Snapshot
         {
             std::array<Category, 5> Categories;
             std::uint64_t Generation{};
             std::uint32_t Header{};
         };
+
         struct Selection
         {
             unsigned Category, Variant;
             std::uint32_t Header;
         };
+
         static PickupCatalog s_Instance;
         const blackout::ModAPI* m_API{};
         WeaponModels m_WeaponModels;

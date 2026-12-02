@@ -44,6 +44,7 @@ namespace development
         blackout::Padding<0xA8 - 0x10> BeforeButtons;
         std::uint16_t Pressed;
     };
+
     struct ControllerManager
     {
         static const blackout::GPointer<blackout::GPointer<ControllerManager>> Current;

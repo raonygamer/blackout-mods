@@ -1,5 +1,6 @@
 #include "WeaponBundle.hpp"
 #include <cstring>
+
 namespace development
 {
     namespace
@@ -13,6 +14,7 @@ namespace development
             std::memcpy(&value, bytes.data() + offset, sizeof(value));
             return true;
         }
+
         bool validDictionary(std::span<const std::uint8_t> bytes)
         {
             WeaponDictionary dictionary;
@@ -30,6 +32,7 @@ namespace development
             return true;
         }
     }
+
     bool WeaponBundle::valid(std::span<const std::uint8_t> bytes)
     {
         WeaponBundle bundle;

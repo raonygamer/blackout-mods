@@ -10,6 +10,7 @@ namespace gameplay
         std::uint8_t Enabled;
         blackout::Padding<31> Unknown;
     };
+
     struct MissionSelection
     {
         static constexpr unsigned MissionCount = 8;
@@ -20,6 +21,7 @@ namespace gameplay
         static constexpr std::uint32_t LoadWeapon = 0x1F3CC0;
         static constexpr std::uint32_t AfterDifficultySelection = 0x124F22;
         static constexpr std::uint32_t AfterLoadoutSelection = 0x1EE21F;
+
         static bool available(const retail::Game& game)
         {
             for (unsigned i = 0; i < MissionCount; ++i)
@@ -28,5 +30,6 @@ namespace gameplay
             return false;
         }
     };
+
     static_assert(sizeof(MissionUnlock) == 32);
 }

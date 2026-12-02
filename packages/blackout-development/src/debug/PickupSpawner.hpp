@@ -1,6 +1,7 @@
 #pragma once
 #include "CameraLayout.hpp"
 #include <blackout/GFunction.hpp>
+
 namespace development
 {
     class PickupSpawner

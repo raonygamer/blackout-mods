@@ -3,6 +3,7 @@
 #include <blackout/GFunction.hpp>
 #include <blackout/Padding.hpp>
 #include <string>
+
 namespace development
 {
     struct WeaponPickup
@@ -11,6 +12,7 @@ namespace development
         std::uint8_t Index;
         blackout::Padding<7> Unknown;
     };
+
     struct PickupHeader
     {
         std::array<std::uint8_t, 5> Counts;
@@ -21,6 +23,7 @@ namespace development
         unsigned count(unsigned kind) const;
         unsigned index(unsigned kind, unsigned variant) const;
     };
+
     struct PickupManager
     {
         static const blackout::GPointer<blackout::GPointer<PickupManager>> Current;
@@ -29,6 +32,7 @@ namespace development
         blackout::Padding<0x40> BeforeHeader;
         blackout::GPointer<PickupHeader> Header;
     };
+
     inline constexpr blackout::GPointer<blackout::GPointer<PickupManager>> PickupManager::Current{ 0x2D0D64 };
     static_assert(offsetof(PickupManager, Header) == 0x5844 && offsetof(PickupHeader, Objectives) == 0x14 && sizeof(WeaponPickup) == 24);
 

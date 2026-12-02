@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <blackout/ServiceRef.hpp>
 #include <blackout/ToolAction.hpp>
+
 namespace development
 {
     void ActionList::discover(const blackout::ModAPI& api, const blackout::ServiceDirectory& directory)
@@ -33,6 +34,7 @@ namespace development
         m_Tools = std::move(tools);
         m_Revision = revision;
     }
+
     void ActionList::append(const blackout::ModAPI& api, const blackout::ServiceDirectory& directory, std::vector<blackout::PanelRow>& rows, bool ready)
     {
         discover(api, directory);
@@ -43,6 +45,7 @@ namespace development
             rows.push_back({ t.Button.c_str(), nullptr, t.Description.c_str(), blackout::PanelControl::Action, ready && action && action->Available() });
         }
     }
+
     bool ActionList::apply(const blackout::ModAPI& api, std::size_t row, const blackout::PanelResult& result)
     {
         auto& t = m_Tools[row / 2];

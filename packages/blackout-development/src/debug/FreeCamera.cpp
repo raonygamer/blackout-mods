@@ -72,29 +72,35 @@ namespace development
     {
         return s_Instance.m_Flying;
     }
+
     bool FreeCamera::panelOpen()
     {
         return s_Instance.m_Panel;
     }
+
     void FreeCamera::setPanel(bool open)
     {
         s_Instance.m_Panel = open;
         s_Instance.m_MouseX = s_Instance.m_MouseY = 0;
     }
+
     void FreeCamera::motion(int x, int y)
     {
         s_Instance.m_MouseX += x;
         s_Instance.m_MouseY += y;
     }
+
     float FreeCamera::speed()
     {
         return s_Instance.m_Speed;
     }
+
     void FreeCamera::setSpeed(float speed)
     {
         if (std::isfinite(speed))
             s_Instance.m_Speed = std::clamp(speed, .5f, 80.f);
     }
+
     std::uint32_t FreeCamera::current()
     {
         return s_Instance.m_Camera;

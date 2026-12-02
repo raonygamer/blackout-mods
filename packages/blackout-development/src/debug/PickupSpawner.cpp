@@ -32,14 +32,17 @@ namespace development
         auto storage = blackout::GAllocator::allocate(sizeof(CameraMatrix) + alignment - 1);
         if (!storage)
             return -2;
+
         struct Allocation
         {
             blackout::GPointer<void> Base;
+
             ~Allocation()
             {
                 blackout::GAllocator::free(Base);
             }
         } allocation{ storage };
+
         const blackout::GPointer<CameraMatrix> transform((storage.address() + alignment - 1) & ~(alignment - 1));
         const auto& cameraMatrix = camera->Render->Frame->Local;
         *transform = {};
@@ -48,15 +51,18 @@ namespace development
         for (std::size_t i = 0; i < 3; ++i)
             transform->Position.Direction[i] = cameraMatrix.Position.Direction[i] + 3.f * cameraMatrix.Forward.Direction[i];
         std::uint32_t created{};
+
         struct Capture
         {
             std::uint32_t*& Slot;
             std::uint32_t* Previous;
+
             ~Capture()
             {
                 Slot = Previous;
             }
         } capture{ s_Result, s_Result };
+
         s_Result = &created;
         s_Spawn.withRegisters({ { blackout::GuestRegister::EAX, manager } }, kind, variant, transform);
         return created ? 1 : -2;

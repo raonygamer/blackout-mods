@@ -10,6 +10,7 @@ namespace development
         constexpr std::array s_Names{ "Veblensk City Streets", "Treneska Border Crossing", "Naszran Town", "Naszran Foundry", "Tivliz Asylum", "Vratska Dockyard", "Graznei Bridge", "Spetriniv Gulag" };
         constexpr std::array<std::uint8_t, s_Names.size()> s_Levels{ 0, 1, 5, 3, 4, 6, 7, 8 };
     }
+
     std::atomic<int> MissionSelection::s_Request{ s_Unavailable };
 
     bool MissionSelection::available()

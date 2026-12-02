@@ -2,16 +2,19 @@
 #include "assets/WeaponBundle.hpp"
 #include <algorithm>
 #include <cstring>
+
 namespace development
 {
     namespace
     {
         constexpr std::array<unsigned, 5> s_Table{ 2, 1, 0, 3, 4 };
+
         struct WeaponDefinition
         {
             blackout::Padding<12> BeforeLabel;
             std::uint32_t Label;
         };
+
         struct WeaponRecord
         {
             std::uint64_t ID;
@@ -20,24 +23,29 @@ namespace development
             blackout::GPointer<WeaponDefinition> Definition;
             blackout::Padding<4> Tail;
         };
+
         struct WeaponList
         {
             std::uint8_t Unknown, Count;
             blackout::Padding<2> Padding;
             blackout::GPointer<WeaponRecord> Records;
         };
+
         struct Inventory
         {
             static const blackout::GPointer<blackout::GPointer<Inventory>> Current;
             blackout::GPointer<WeaponList> Weapons;
         };
+
         inline constexpr blackout::GPointer<blackout::GPointer<Inventory>> Inventory::Current{ 0x2D12D0 };
         static_assert(sizeof(WeaponRecord) == 32 && offsetof(WeaponRecord, Definition) == 24);
+
         struct Labels
         {
             static constexpr blackout::GPointer<std::uint32_t> Health{ 0x2AB724 }, Ammunition{ 0x2AB6D4 }, Suppressors{ 0x2AB740 };
             static constexpr blackout::GFunction<blackout::GPointer<const char>(std::uint32_t)> ByHash{ 0x1F3A80 }, ByName{ 0x1F3AC0 };
         };
+
         std::string objective(std::uint64_t model)
         {
             switch (model)
@@ -57,15 +65,18 @@ namespace development
             }
         }
     }
+
     unsigned PickupHeader::count(unsigned kind) const
     {
         return kind < s_Table.size() ? Counts[s_Table[kind]] : 0;
     }
+
     unsigned PickupHeader::index(unsigned kind, unsigned variant) const
     {
         for (unsigned i = 0; i < s_Table[kind]; ++i) variant += Counts[i];
         return variant;
     }
+
     PickupData::PickupData(const blackout::ModAPI& api) :
         m_API(api),
         m_Manager(*PickupManager::Current)
@@ -73,14 +84,17 @@ namespace development
         if (m_Manager)
             api.readGuest(m_Manager.address() + offsetof(PickupManager, Header), &m_Header, sizeof(m_Header));
     }
+
     std::uint32_t PickupData::identity() const
     {
         return m_Header.address();
     }
+
     unsigned PickupData::count(unsigned kind) const
     {
         return m_Header ? m_Header->count(kind) : 0;
     }
+
     bool PickupData::available(unsigned kind, unsigned variant) const
     {
         if (variant >= count(kind) || !m_Manager->Models)
@@ -108,6 +122,7 @@ namespace development
         }
         return false;
     }
+
     std::string PickupData::name(unsigned kind, unsigned variant) const
     {
         if (kind == 3 && m_Header->Objectives)

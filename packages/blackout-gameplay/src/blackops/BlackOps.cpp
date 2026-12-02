@@ -100,6 +100,7 @@ namespace gameplay
         }, &self.m_LoadWeapon) &&
                api.publishService("gameplay.blackops.screen.1", &s_Menu);
     }
+
     void BlackOps::release()
     {
         if (s_Instance.m_UI.Token)

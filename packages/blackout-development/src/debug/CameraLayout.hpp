@@ -6,25 +6,30 @@
 namespace development
 {
     using Vector = std::array<float, 3>;
+
     struct MatrixAxis
     {
         Vector Direction;
         std::uint32_t Flags;
     };
+
     struct CameraMatrix
     {
         MatrixAxis Right, Up, Forward, Position;
     };
+
     struct CameraFrame
     {
         blackout::Padding<0x10> Header;
         CameraMatrix Local, World;
     };
+
     struct RenderCamera
     {
         blackout::Padding<4> Header;
         blackout::GPointer<CameraFrame> Frame;
     };
+
     struct GameCamera
     {
         static constexpr std::uint32_t Update = 0xD2F40;
@@ -33,6 +38,7 @@ namespace development
         blackout::Padding<0xC> BeforeTarget;
         blackout::GPointer<void> Target;
     };
+
     struct CameraOwner
     {
         static const blackout::GPointer<blackout::GPointer<CameraOwner>> Current;
@@ -40,11 +46,13 @@ namespace development
         blackout::Padding<0x16A4 - 0x740> Target;
         std::uint8_t Active;
     };
+
     struct DrawList
     {
         static constexpr std::uint32_t Draw = 0x176F60;
         blackout::Padding<0x18> Fields;
     };
+
     struct CameraDisplay
     {
         static const blackout::GPointer<blackout::GPointer<CameraDisplay>> Current;
@@ -53,6 +61,7 @@ namespace development
         blackout::Padding<0xD450 - 0xCA6C - 6 * sizeof(DrawList)> BeforeCamera;
         GameCamera Camera;
     };
+
     // US retail display list construction and world-camera update.
     inline constexpr blackout::GPointer<blackout::GPointer<CameraDisplay>> CameraDisplay::Current{ 0x2D67F4 };
     inline constexpr blackout::GPointer<blackout::GPointer<CameraOwner>> CameraOwner::Current{ 0x2D12B8 };
