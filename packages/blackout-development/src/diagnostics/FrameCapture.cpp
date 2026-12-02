@@ -1,5 +1,8 @@
 #include "FrameCapture.hpp"
 #include "FrameImage.hpp"
+#include "ThreadReport.hpp"
+#include <blackout/KeyboardShortcut.hpp>
+#include <blackout/ServiceRef.hpp>
 #include <cstdlib>
 #include <windows.h>
 
@@ -120,6 +123,19 @@ namespace development
             s_Instance.end(r, t);
         }
         };
-        return api.publishService(blackout::RenderTraceService, &trace);
+        static constexpr blackout::KeyboardShortcut s_Shortcut{ [](int key)
+        {
+            if (key != VK_F3)
+                return false;
+            const auto& api = *s_Instance.m_API;
+            blackout::ServiceRef<blackout::RenderTraceControl> control(api, blackout::RenderTraceControlService);
+            if (!control)
+                return false;
+            control->request();
+            ThreadReport::write(api);
+            return true;
+        } };
+        return api.publishService(blackout::RenderTraceService, &trace) &&
+               api.publishService("input.keyboard.shortcut.blackout-development", &s_Shortcut);
     }
 }

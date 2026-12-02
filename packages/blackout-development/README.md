@@ -4,6 +4,8 @@ Press F6 during gameplay to detach the camera. Use WASD and the mouse to fly, Sp
 
 ### Frame capture
 
+F3 also writes the sampled guest registers and potential return addresses to the game log. Disabling Development releases its capture shortcut.
+
 Set `XBE_CAPTURE_DIR` to an output directory, then press F3 to capture one rendered frame. A relative directory is resolved beside the game executable. For a repeatable capture, set `BLACK_CAPTURE_FRAME` to the desired presentation number. Each capture writes a draw and resource report, the translated shaders used in that frame, and BMP images of its render targets. Readback can briefly pause rendering during capture.
 
 ### Area tools
