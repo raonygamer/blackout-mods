@@ -1,5 +1,6 @@
 {
   "keys": {
+    "blackout-graphics/aa_ui": "AA UI",
     "blackout-graphics/anisotropic_filtering": "ANISOTROPIC FILTERING",
     "blackout-graphics/draw_distance": "DRAW DISTANCE",
     "blackout-graphics/graphics": "GRAPHICS",

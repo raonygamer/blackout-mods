@@ -1,4 +1,5 @@
 #include "SMAA.hpp"
+#include "../sampling/Sampling.hpp"
 #include "SMAAShader.hpp"
 #include "SMAATextures.hpp"
 #include <atomic>
@@ -8,6 +9,7 @@
 #include <blackout/SettingValues.hpp>
 #include <cstdio>
 #include <string>
+
 namespace graphics
 {
     namespace
@@ -83,6 +85,7 @@ float4 smaa_blend(SmaaBlendV i) : SV_Target { return SMAANeighborhoodBlendingPS(
         };
         std::atomic<bool> s_Enabled{};
         const blackout::ModAPI* s_API{};
+
         void store(bool enabled)
         {
             if (blackout::ServiceRef<blackout::Preferences> prefs(*s_API, blackout::PreferencesService); prefs)
@@ -90,6 +93,7 @@ float4 smaa_blend(SmaaBlendV i) : SV_Target { return SMAANeighborhoodBlendingPS(
             s_Enabled = enabled;
         }
     }
+
     bool SMAA::publish(const blackout::ModAPI& api)
     {
         blackout::ServiceRef<blackout::Preferences> prefs(api, blackout::PreferencesService);
@@ -114,6 +118,7 @@ float4 smaa_blend(SmaaBlendV i) : SV_Target { return SMAANeighborhoodBlendingPS(
         {
             store(false);
         } };
-        return api.publishService(blackout::FrameEffectService, &s_Effect) && api.publishService(ValuesService, &s_Values);
+        static constexpr blackout::LayerSampling s_Layers{ &s_Effect, Sampling::includesForeground };
+        return api.publishService(blackout::LayerSamplingService, &s_Layers) && api.publishService(blackout::FrameEffectService, &s_Effect) && api.publishService(ValuesService, &s_Values);
     }
 }

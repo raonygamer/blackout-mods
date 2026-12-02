@@ -14,8 +14,10 @@ namespace graphics
         constexpr std::array s_FilterLevels{ 0u, 2u, 4u, 8u, 16u };
         constexpr blackout::Preference s_Defaults[]{
             { "msaa", blackout::PreferenceType::Integer, 0 },
-            { "anisotropic_filtering", blackout::PreferenceType::Integer, 0 }
+            { "anisotropic_filtering", blackout::PreferenceType::Integer, 0 },
+            { "aa_ui", blackout::PreferenceType::Boolean, 0 }
         };
+
         unsigned choose(std::span<const unsigned> choices, std::int64_t value, int step)
         {
             const auto clamped = static_cast<int>(std::clamp<std::int64_t>(value, choices.front(), choices.back()));
@@ -27,8 +29,16 @@ namespace graphics
             return choices[(i + count + step % count) % count];
         }
     }
+
     const blackout::ModAPI* Sampling::s_API{};
     std::atomic<unsigned> Sampling::s_Samples{}, Sampling::s_Filtering{};
+
+    std::atomic<bool> Sampling::s_Foreground{};
+
+    bool Sampling::includesForeground()
+    {
+        return s_Foreground.load(std::memory_order_relaxed);
+    }
 
     std::uint32_t Sampling::anisotropy(const blackout::TextureSampling& stage, std::uint32_t original)
     {
@@ -40,6 +50,22 @@ namespace graphics
     {
         if (control < 0 || control >= int(std::size(s_Defaults)))
             return;
+        if (control == static_cast<int>(Control::Foreground))
+        {
+            bool enabled = includesForeground();
+            if (step)
+            {
+                enabled = !enabled;
+                s_Foreground.store(enabled, std::memory_order_relaxed);
+                auto pref = s_Defaults[control];
+                pref.Value = enabled;
+                blackout::ServiceRef<blackout::Preferences> prefs(*s_API, blackout::PreferencesService);
+                if (prefs)
+                    prefs->write(pref);
+            }
+            std::snprintf(text, size, "%s", enabled ? "ON" : "OFF");
+            return;
+        }
         const bool samples = control == static_cast<int>(Control::Samples);
         auto& storage = samples ? s_Samples : s_Filtering;
         auto level = storage.load(std::memory_order_relaxed);
@@ -61,6 +87,7 @@ namespace graphics
 
     void Sampling::reset()
     {
+        s_Foreground = false;
         s_Samples = s_Filtering = 0;
         blackout::ServiceRef<blackout::Preferences> prefs(*s_API, blackout::PreferencesService);
         if (prefs)
@@ -75,6 +102,7 @@ namespace graphics
         s_API = &api;
         auto values = std::to_array(s_Defaults);
         prefs->read(values);
+        s_Foreground = values[2].Value != 0;
         s_Samples = choose(s_SampleCounts, values[0].Value, 0);
         s_Filtering = choose(s_FilterLevels, values[1].Value, 0);
         static constexpr blackout::RasterSampling s_Policy{ []
