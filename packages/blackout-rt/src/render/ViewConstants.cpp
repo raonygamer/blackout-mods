@@ -1,50 +1,51 @@
 #include "ViewConstants.hpp"
+#include <algorithm>
+#include <array>
 #include <cmath>
-#include <utility>
 
 namespace rt
 {
     namespace
     {
-        // in double: world translations are large beside the rotation
-        bool invert(const float (&matrix)[16], float (&inverse)[16])
+        // World to view is a rigid or scaled basis followed by a translation, over row vectors, so its inverse
+        // is the inverse basis followed by the translation carried back through it. In double because world
+        // translations are large beside the basis.
+        bool invertAffine(const float (&matrix)[16], float (&inverse)[16])
         {
-            double rows[4][8]{};
-            for (int r = 0; r < 4; ++r)
-                for (int c = 0; c < 4; ++c)
-                {
-                    rows[r][c] = matrix[r * 4 + c];
-                    rows[r][c + 4] = r == c;
-                }
-            for (int column = 0; column < 4; ++column)
+            if (matrix[3] != 0 || matrix[7] != 0 || matrix[11] != 0 || matrix[15] != 1)
+                return false;
+            const auto row = [&](int index)
             {
-                int pivot = column;
-                for (int r = column + 1; r < 4; ++r)
-                    if (std::abs(rows[r][column]) > std::abs(rows[pivot][column]))
-                        pivot = r;
-                if (!(std::abs(rows[pivot][column]) > 1e-12))
-                    return false;
-                std::swap(rows[column], rows[pivot]);
-                const double divisor = rows[column][column];
-                for (double& value : rows[column])
-                    value /= divisor;
-                for (int r = 0; r < 4; ++r)
+                return std::array<double, 3>{ matrix[index * 4], matrix[index * 4 + 1], matrix[index * 4 + 2] };
+            };
+            const auto cross = [](const std::array<double, 3>& a, const std::array<double, 3>& b)
+            {
+                return std::array<double, 3>{ a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] };
+            };
+            // the inverse basis has these as its columns, over the determinant
+            const std::array<std::array<double, 3>, 3> columns{ cross(row(1), row(2)), cross(row(2), row(0)), cross(row(0), row(1)) };
+            const auto first = row(0);
+            const double determinant = first[0] * columns[0][0] + first[1] * columns[0][1] + first[2] * columns[0][2];
+            if (!(std::abs(determinant) > 1e-12))
+                return false;
+            const auto translation = row(3);
+            for (int column = 0; column < 3; ++column)
+            {
+                double carried = 0;
+                for (int r = 0; r < 3; ++r)
                 {
-                    if (r == column)
-                        continue;
-                    const double factor = rows[r][column];
-                    for (int c = 0; c < 8; ++c)
-                        rows[r][c] -= factor * rows[column][c];
+                    const double value = columns[column][r] / determinant;
+                    inverse[r * 4 + column] = static_cast<float>(value);
+                    carried -= translation[r] * value;
                 }
+                inverse[12 + column] = static_cast<float>(carried);
+                inverse[column * 4 + 3] = 0;
             }
-            for (int r = 0; r < 4; ++r)
-                for (int c = 0; c < 4; ++c)
-                {
-                    inverse[r * 4 + c] = static_cast<float>(rows[r][c + 4]);
-                    if (!std::isfinite(inverse[r * 4 + c]))
-                        return false;
-                }
-            return true;
+            inverse[15] = 1;
+            return std::ranges::all_of(inverse, [](float value)
+            {
+                return std::isfinite(value);
+            });
         }
     }
 
@@ -53,6 +54,6 @@ namespace rt
         const auto& p = frame.Camera.Projection;
         out = { {}, { p[0], p[5], p[8], p[9] }, { p[10], p[14], frame.MinDepth, frame.MaxDepth }, { frame.ViewLeft, frame.ViewTop, frame.ViewWidth, frame.ViewHeight }, {} };
         return p[0] != 0 && p[5] != 0 && p[14] != 0 && frame.MaxDepth > frame.MinDepth && frame.ViewWidth > 0 && frame.ViewHeight > 0 &&
-               invert(frame.Camera.View, out.ViewToWorld);
+               invertAffine(frame.Camera.View, out.ViewToWorld);
     }
 }

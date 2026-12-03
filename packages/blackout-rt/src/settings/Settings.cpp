@@ -91,10 +91,11 @@ namespace rt
             { 0, 0, 90, s_Group, "blackout-rt/debug_view", blackout::ControlKind::Value, Control::Debug, s_Provider }
         };
         static constexpr blackout::SharedOptions s_Category{ "ray-tracing", s_Group, 0, s_Rows, std::size(s_Rows) };
-        static constexpr blackout::OptionBranch s_Branch{ "menu.shared.graphics", "menu.shared.ray-tracing", "blackout-rt/ray_tracing", 100 };
+        static constexpr auto s_Graphics = blackout::GraphicsCategory.options();
+        static constexpr blackout::OptionBranch s_Branch{ blackout::GraphicsCategory.Screen, "menu.shared.ray-tracing", "blackout-rt/ray_tracing", 100 };
         static constexpr blackout::SettingValues s_Values{ value, reset };
         static constexpr blackout::SettingAvailability s_Availability{ enabled };
-        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Category.publish(api, "blackout-rt") && s_Branch.publish(api);
+        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Category.publish(api, "blackout-rt") && s_Graphics.publish(api, "blackout-rt") && s_Branch.publish(api);
     }
 
     RenderOptions Settings::options()

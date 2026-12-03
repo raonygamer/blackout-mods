@@ -9,8 +9,8 @@
 
 namespace
 {
-    // the game's camera begin update, run on the game thread before each view is drawn
-    constexpr std::uint32_t s_CameraBegin = 0x2B830;
+    // run on the game thread before each view is drawn
+    constexpr char s_CameraBegin[] = "Camera_BeginUpdate";
     std::unique_ptr<rt::LevelScene> s_Scene;
     std::unique_ptr<rt::Renderer> s_Renderer;
     blackout::GuestFunction s_Begin{};
@@ -36,6 +36,7 @@ BLACKOUT_EXPORT bool BlackoutLoad(const blackout::ModAPI* api, const char*)
         return false;
     s_Scene = std::make_unique<rt::LevelScene>(*api);
     s_Renderer = std::make_unique<rt::Renderer>();
-    return blackout::LocalizationAssets::publish(*api, "assets/translations/menu.json") && rt::Settings::publish(*api, *s_Renderer) &&
-           api->registerHook(s_CameraBegin, cameraBegin, &s_Begin) && api->publishService((std::string(blackout::ScenePassPrefix) + "50.blackout-rt").c_str(), &s_Pass);
+    const auto* camera = api->findSymbol(s_CameraBegin);
+    return camera && blackout::LocalizationAssets::publish(*api, "assets/translations/menu.json") && rt::Settings::publish(*api, *s_Renderer) &&
+           api->registerHook(camera->GuestAddress, cameraBegin, &s_Begin) && api->publishService((std::string(blackout::ScenePassPrefix) + "50.blackout-rt").c_str(), &s_Pass);
 }

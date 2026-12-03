@@ -167,6 +167,15 @@ namespace
         return out;
     }
 
+    // the same camera turned a quarter, looking along +x
+    blackout::SceneCamera turned(float x, float y, float z)
+    {
+        auto out = camera(x, y, z);
+        const float view[16]{ 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, z, -y, -x, 1 };
+        std::memcpy(out.View, view, sizeof(view));
+        return out;
+    }
+
     Pixel at(const std::vector<Pixel>& pixels, UINT x, UINT y)
     {
         return pixels[y * s_Width + x];
@@ -232,6 +241,12 @@ namespace
         check(blue(at(image, 20, 64)) && green(at(image, 108, 64)), "streaming: a unit that left is gone");
         check(untouched(at(host.render(samples, 10, renderer, {}, alignment, eye), 108, 64)), "streaming: nothing is drawn without units");
         check(untouched(at(host.render(samples, 10, renderer, meshes, { false, Alignment }, eye), 108, 64)), "turned off, nothing is drawn");
+        // a wall 10 ahead of the turned camera, again covering the left half of the view
+        auto side = std::make_shared<rt::UnitMesh>();
+        side->Positions = { 110, 0, -280, 110, 0, -300, 110, 40, -300, 110, 40, -280 };
+        side->Indices = { 0, 1, 2, 0, 2, 3 };
+        image = host.render(samples, 10, renderer, { side }, alignment, turned(100, 20, -300));
+        check(green(at(image, 20, 64)) && blue(at(image, 108, 64)), "turned camera: the wall is where it is drawn");
         std::printf("passed with %u samples\n", samples);
     }
 }
