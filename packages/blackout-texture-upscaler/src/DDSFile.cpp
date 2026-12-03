@@ -15,7 +15,7 @@ namespace upscaler
     {
         constexpr std::uint32_t s_BGRA8 = 87, s_BC7 = 98; // DXGI_FORMAT
 
-        std::vector<std::uint8_t> encodeBC7(const Pixels& image)
+        std::vector<std::uint8_t> encodeBC7(const Pixels& image, const Compression& compression)
         {
             static const bool s_Ready = []
             {
@@ -25,7 +25,8 @@ namespace upscaler
             static_cast<void>(s_Ready);
             bc7enc_compress_block_params settings;
             bc7enc_compress_block_params_init(&settings);
-            settings.m_max_partitions_mode = 16;
+            settings.m_max_partitions_mode = std::min<std::uint32_t>(compression.Partitions, BC7ENC_MAX_PARTITIONS1);
+            settings.m_uber_level = std::min<std::uint32_t>(compression.Refinement, BC7ENC_MAX_UBER_LEVEL);
             const std::uint32_t across = (image.Width + 3) / 4, down = (image.Height + 3) / 4;
             std::vector<std::uint8_t> blocks(std::size_t(across) * down * 16);
             const auto rows = [&](std::uint32_t first, std::uint32_t step)
@@ -44,8 +45,9 @@ namespace upscaler
                         bc7enc_compress_block(blocks.data() + (std::size_t(by) * across + bx) * 16, texels, &settings);
                     }
             };
-            // a share of the processor, leaving the rest to the game
-            const auto workers = down < 16 ? 1u : std::clamp(std::thread::hardware_concurrency() / 4, 1u, 4u);
+            // by default a share of the processor, leaving the rest to the game
+            const auto share = compression.Threads ? compression.Threads : std::clamp(std::thread::hardware_concurrency() / 4, 1u, 4u);
+            const auto workers = down < 16 ? 1u : std::min(share, down);
             {
                 std::vector<std::jthread> threads;
                 for (std::uint32_t i = 1; i < workers; ++i) threads.emplace_back(rows, i, workers);
@@ -55,9 +57,9 @@ namespace upscaler
         }
     }
 
-    bool writeDDS(const std::filesystem::path& path, const Pixels& image, std::uint32_t levels, bool compress)
+    bool writeDDS(const std::filesystem::path& path, const Pixels& image, std::uint32_t levels, const Compression& compression)
     {
-        compress = compress && image.Width % 4 == 0 && image.Height % 4 == 0;
+        const bool compress = compression.BC7 && image.Width % 4 == 0 && image.Height % 4 == 0;
         std::uint32_t chain = 1;
         while ((std::max(image.Width, image.Height) >> chain) != 0) ++chain;
         levels = std::clamp(levels, 1u, chain);
@@ -88,7 +90,7 @@ namespace upscaler
             {
                 if (i)
                     level = shrink(level, std::max(1u, image.Width >> i), std::max(1u, image.Height >> i));
-                const auto bytes = compress ? encodeBC7(level) : level.Data;
+                const auto bytes = compress ? encodeBC7(level, compression) : level.Data;
                 file.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
             }
             if (!file.flush())

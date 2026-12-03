@@ -15,9 +15,11 @@ Runtime reads every material of the levels, models and weapons on the disc and r
 | Anything no material describes, including menus, the HUD and particle effects | left as they are |
 | Textures the game builds while running, and fonts | left as they are |
 
-The game's materials have no normal maps. An upscaled texture keeps the smallest mip the game stores, so one that had a single level still filters the way it did.
+The game's materials have no normal maps. By default an upscaled texture keeps the smallest mip the game stores, so one that had a single level still filters the way it did.
 
 ## Settings
+
+The mod's page holds what you do:
 
 | Row | Choices | Notes |
 | --- | --- | --- |
@@ -26,15 +28,49 @@ The game's materials have no normal maps. An upscaled texture keeps the smallest
 | STOP | button | keeps what is done. GENERATE continues from there |
 | DELETE CACHE | button, press twice | removes every generated texture |
 | USE UPSCALED TEXTURES | on, off | off draws the originals and keeps the cache |
-| SCALE | 2X, 3X, 4X | |
-| MODEL | GENERAL, ANIME, FAST | FAST is many times quicker and plainer |
-| EXTRA PASSES | on, off | eight passes per texture for a little more quality |
-| TILE SIZE | AUTO, 32 to 200 | smaller needs less video memory |
-| GPU USE | BACKGROUND, FULL | BACKGROUND uses small tiles and rests between textures |
-| CACHE FORMAT | BC7, LOSSLESS | LOSSLESS is about four times larger |
-| GPU | AUTO, FIRST, SECOND, THIRD | |
+| RESTORE DEFAULTS | button | returns every setting to its default and keeps the cache |
 
-Scale, model, extra passes and cache format each keep a cache of their own, so switching back finds the earlier textures.
+Below them are four tabs. Settings hold still while generating.
+
+### NETWORK
+
+| Row | Choices | Default | Notes |
+| --- | --- | --- | --- |
+| SCALE | 2X, 3X, 4X | 4X | |
+| MODEL | GENERAL, ANIME, FAST | GENERAL | FAST is many times quicker and plainer |
+| EXTRA PASSES | on, off | off | eight passes per texture for a little more quality |
+
+### FIDELITY
+
+How far a result is pulled back towards its original. Each pass reduces the result to the original's size and adds this share of the difference back, so detail finer than the original stays.
+
+| Row | Choices | Default | Notes |
+| --- | --- | --- | --- |
+| COLOUR MERGE | 0 to 100% | 75% | 0% keeps what the network made. Higher brings back more grain, contrast and colour, and more of the original's compression blocks |
+| COLOUR PASSES | 1 to 5 | 2 | |
+| REFLECTION MERGE | 0 to 100% | 100% | alpha that decides where a surface reflects |
+| REFLECTION PASSES | 1 to 5 | 3 | |
+| OTHER ALPHA MERGE | 0 to 100% | 0% | any other alpha, with the colour's passes |
+
+### CACHE
+
+| Row | Choices | Default | Notes |
+| --- | --- | --- | --- |
+| FORMAT | BC7, LOSSLESS | BC7 | LOSSLESS is about four times larger |
+| BC7 QUALITY | FAST, NORMAL, BEST | NORMAL | BEST compresses much more slowly |
+| MIPS | AS ORIGINAL, FULL | AS ORIGINAL | AS ORIGINAL keeps the smallest mip the game stores. FULL goes down to one texel, which changes how distant surfaces and reflections filter |
+
+### PERFORMANCE
+
+| Row | Choices | Default | Notes |
+| --- | --- | --- | --- |
+| GPU | AUTO, FIRST, SECOND, THIRD | AUTO | |
+| GPU USE | BACKGROUND, FULL | BACKGROUND | BACKGROUND uses small tiles and rests between textures |
+| BACKGROUND REST | 0 to 400% | 100% | rest after a texture, as a share of the time it took, of at most two seconds of work |
+| TILE SIZE | AUTO, 32 to 200 | AUTO | smaller needs less video memory |
+| COMPRESSION THREADS | AUTO, 1, 2, 4, 8 | AUTO | AUTO takes a quarter of the processor, up to four threads |
+
+Everything under NETWORK, FIDELITY and CACHE changes the files, so each combination keeps a cache of its own: after a change the game draws the originals until you choose GENERATE, and switching back finds the earlier textures. DELETE CACHE removes them all. PERFORMANCE changes only how they are made.
 
 ## Time and space
 
@@ -58,7 +94,7 @@ git -C packages/blackout-texture-upscaler/third_party/Real-ESRGAN-ncnn-vulkan/sr
 
 Besides the collection's requirements, building needs `glslangValidator`, and on Linux `llvm-dlltool`. On Windows install the Vulkan SDK. Configuring downloads Vulkan-Headers, [bc7enc](https://github.com/richgel999/bc7enc) and the official Real-ESRGAN models at pinned versions.
 
-Build the `blackout-texture-upscaler` target from the collection, or configure this directory independently with the Blackout Runtime SDK 2.22.0 or later.
+Build the `blackout-texture-upscaler` target from the collection, or configure this directory independently with the Blackout Runtime SDK 2.23.0 or later.
 
 ## Licenses
 

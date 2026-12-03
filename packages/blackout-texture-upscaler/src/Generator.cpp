@@ -16,12 +16,6 @@ namespace upscaler
         // textures that fail one after another mean the device is gone
         constexpr std::uint32_t s_MaximumFailures = 8;
 
-        // enough of the original's grain, contrast and colour without bringing back its compression blocks
-        constexpr Fidelity s_Colour{ 0.75f, 2 };
-        // a reflection's strength is read from this alpha, so it keeps the original's values
-        constexpr Fidelity s_Mask{ 1.0f, 3 };
-        constexpr Fidelity s_AsEnlarged{ 0.0f, 0 };
-
         // Only pictures are upscaled. Lightmaps and reflection images are data the lighting depends on, and what no
         // material describes is left alone. A texture shared by several materials has all their roles.
         bool isPicture(std::uint32_t roles)
@@ -37,6 +31,21 @@ namespace upscaler
             std::uint32_t levels = 1;
             while ((std::max(result.Width, result.Height) >> levels) >= smallest) ++levels;
             return levels;
+        }
+
+        Fidelity fidelity(int percent, int passes)
+        {
+            return { static_cast<float>(percent) / 100.0f, passes };
+        }
+
+        Compression compression(const Options& options)
+        {
+            Compression result{ options.Compress };
+            result.Partitions = options.Effort == Effort::Fast ? 0 : options.Effort == Effort::Normal ? 16
+                                                                                                      : 64;
+            result.Refinement = options.Effort == Effort::Best ? 4 : 0;
+            result.Threads = static_cast<std::uint32_t>(options.Threads);
+            return result;
         }
 
         fs::path utf8Path(const std::string& text)
@@ -287,12 +296,12 @@ namespace upscaler
                     break;
                 }
             }
-            // in the background the device rests as long as it worked
+            // in the background the device rests in proportion to how long it worked
             if (options.Background && !m_Stop)
             {
                 std::unique_lock lock(m_Mutex);
                 const auto worked = std::min<std::chrono::steady_clock::duration>(std::chrono::steady_clock::now() - begin, std::chrono::seconds(2));
-                m_Wake.wait_for(lock, stop, worked, [&]
+                m_Wake.wait_for(lock, stop, worked * options.Rest / 100, [&]
                 {
                     return m_Stop.load();
                 });
@@ -330,8 +339,10 @@ namespace upscaler
             Pixels result;
             if (!engine.upscale(original, repeats, result))
                 return false;
-            restore(result, original, repeats, s_Colour, texture.Mask ? s_Mask : s_AsEnlarged);
-            if (!writeDDS(file, result, levelsFor(result, original, texture.Levels), options.Compress))
+            restore(result, original, repeats, fidelity(options.Merge, options.MergePasses), texture.Mask ? fidelity(options.MaskMerge, options.MaskPasses) : fidelity(options.AlphaMerge, options.MergePasses));
+            // the writer ends a chain at one texel
+            const auto levels = options.FullMips ? UINT32_MAX : levelsFor(result, original, texture.Levels);
+            if (!writeDDS(file, result, levels, compression(options)))
                 return false;
             m_Images.emplace(hash, file);
             if (const auto written = fs::file_size(file, error); !error)

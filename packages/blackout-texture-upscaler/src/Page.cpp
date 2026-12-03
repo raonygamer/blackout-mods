@@ -14,6 +14,12 @@ namespace upscaler
         constexpr const char* s_Loads[]{ "BACKGROUND", "FULL" };
         constexpr const char* s_Formats[]{ "BC7", "LOSSLESS" };
         constexpr const char* s_Devices[]{ "AUTO", "FIRST", "SECOND", "THIRD" };
+        constexpr const char* s_Mips[]{ "AS ORIGINAL", "FULL" };
+        constexpr const char* s_Efforts[]{ "FAST", "NORMAL", "BEST" };
+        constexpr const char* s_Threads[]{ "AUTO", "1", "2", "4", "8" };
+
+        // the values a player has not chosen are those of Options
+        constexpr Options s_Default;
 
         constexpr blackout::ModSetting s_Settings[]{
             blackout::ModSetting::status("state", "STATE"),
@@ -21,13 +27,27 @@ namespace upscaler
             blackout::ModSetting::action("stop", "STOP"),
             blackout::ModSetting::action("delete", "DELETE CACHE"),
             blackout::ModSetting::toggle("use", "USE UPSCALED TEXTURES", true),
-            blackout::ModSetting::choice("scale", "SCALE", s_Scales, 2),
-            blackout::ModSetting::choice("model", "MODEL", s_Models),
-            blackout::ModSetting::toggle("augment", "EXTRA PASSES"),
-            blackout::ModSetting::choice("tile", "TILE SIZE", s_Tiles),
-            blackout::ModSetting::choice("load", "GPU USE", s_Loads),
-            blackout::ModSetting::choice("format", "CACHE FORMAT", s_Formats),
+            blackout::ModSetting::action("defaults", "RESTORE DEFAULTS"),
+            blackout::ModSetting::tab("network", "NETWORK"),
+            blackout::ModSetting::choice("scale", "SCALE", s_Scales, s_Default.Scale - 2),
+            blackout::ModSetting::choice("model", "MODEL", s_Models, static_cast<int>(s_Default.Model)),
+            blackout::ModSetting::toggle("augment", "EXTRA PASSES", s_Default.Augment),
+            blackout::ModSetting::tab("fidelity", "FIDELITY"),
+            blackout::ModSetting::range("merge", "COLOUR MERGE", s_Default.Merge, 0, 100, 5, "%"),
+            blackout::ModSetting::range("merge_passes", "COLOUR PASSES", s_Default.MergePasses, 1, 5),
+            blackout::ModSetting::range("mask_merge", "REFLECTION MERGE", s_Default.MaskMerge, 0, 100, 5, "%"),
+            blackout::ModSetting::range("mask_passes", "REFLECTION PASSES", s_Default.MaskPasses, 1, 5),
+            blackout::ModSetting::range("alpha_merge", "OTHER ALPHA MERGE", s_Default.AlphaMerge, 0, 100, 5, "%"),
+            blackout::ModSetting::tab("output", "CACHE"),
+            blackout::ModSetting::choice("format", "FORMAT", s_Formats),
+            blackout::ModSetting::choice("compression", "BC7 QUALITY", s_Efforts, static_cast<int>(s_Default.Effort)),
+            blackout::ModSetting::choice("mips", "MIPS", s_Mips),
+            blackout::ModSetting::tab("performance", "PERFORMANCE"),
             blackout::ModSetting::choice("device", "GPU", s_Devices),
+            blackout::ModSetting::choice("load", "GPU USE", s_Loads),
+            blackout::ModSetting::range("rest", "BACKGROUND REST", s_Default.Rest, 0, 400, 25, "%"),
+            blackout::ModSetting::choice("tile", "TILE SIZE", s_Tiles),
+            blackout::ModSetting::choice("threads", "COMPRESSION THREADS", s_Threads),
         };
 
         enum Row : std::size_t
@@ -37,14 +57,30 @@ namespace upscaler
             Stop,
             Delete,
             Use,
+            Defaults,
+            NetworkTab,
             Scale,
             ModelRow,
             Augment,
-            Tile,
-            Load,
+            FidelityTab,
+            Merge,
+            MergePasses,
+            MaskMerge,
+            MaskPasses,
+            AlphaMerge,
+            OutputTab,
             Format,
-            Device
+            EffortRow,
+            Mips,
+            PerformanceTab,
+            Device,
+            Load,
+            Rest,
+            Tile,
+            Threads
         };
+
+        static_assert(std::size(s_Settings) == Threads + 1);
 
         using Settings = blackout::ModSettingsPage<s_Settings>;
 
@@ -132,6 +168,11 @@ namespace upscaler
             case Delete:
                 return !busy(progress.Phase) && progress.Bytes > 0;
             default:
+                // settings hold still while generating, and those without an effect are greyed out
+                if (row == EffortRow && Settings::value(Format) != 0)
+                    return false;
+                if (row == Rest && Settings::value(Load) != 0)
+                    return false;
                 return progress.Phase == Phase::Idle || progress.Phase == Phase::Reading;
             }
         },
@@ -143,6 +184,8 @@ namespace upscaler
                 s_Generator->generate();
             else if (row == Stop)
                 s_Generator->stop();
+            else if (row == Defaults)
+                Settings::restore();
             else if (row == Delete)
             {
                 if (!armed())
@@ -186,6 +229,7 @@ namespace upscaler
     Options Page::options()
     {
         constexpr int tiles[]{ 0, 32, 64, 100, 200 };
+        constexpr int threads[]{ 0, 1, 2, 4, 8 };
         Options options;
         options.Scale = static_cast<std::uint32_t>(Settings::value(Scale) + 2);
         options.Model = static_cast<Model>(Settings::value(ModelRow));
@@ -194,6 +238,15 @@ namespace upscaler
         options.Background = Settings::value(Load) == 0;
         options.Compress = Settings::value(Format) == 0;
         options.Device = Settings::value(Device) - 1;
+        options.Rest = Settings::value(Rest);
+        options.Merge = Settings::value(Merge);
+        options.MergePasses = Settings::value(MergePasses);
+        options.MaskMerge = Settings::value(MaskMerge);
+        options.MaskPasses = Settings::value(MaskPasses);
+        options.AlphaMerge = Settings::value(AlphaMerge);
+        options.FullMips = Settings::value(Mips) != 0;
+        options.Effort = static_cast<Effort>(Settings::value(EffortRow));
+        options.Threads = threads[Settings::value(Threads)];
         return options;
     }
 
