@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "api_version": 2,
+  "id": "blackout-textureupscaler",
+  "uuid": "e0691c8d-f1ac-4e9e-8a48-f2c1ed18e960",
+  "name": "Texture Upscaler",
+  "version": "1.0.0",
+  "author": "rydev",
+  "description": "Texture upscaling for BLACK. In development: its page under Options > MOD SETTINGS has no settings yet.",
+  "dependencies": [
+    {
+      "id": "blackout-runtime",
+      "version": "^2.19.0"
+    }
+  ],
+  "default_enabled": true,
+  "requires_restart": false
+}

@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
-project(BlackoutMods VERSION 2.5.0 LANGUAGES CXX)
+project(BlackoutMods VERSION 2.6.0 LANGUAGES CXX)
 
 set(BLACKOUT_RUNTIME_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/packages/blackout-runtime" CACHE PATH "Blackout Runtime SDK source directory")
 include("${BLACKOUT_RUNTIME_SOURCE}/cmake/BlackoutSDK.cmake")
-set(packages blackout-graphics blackout-gameplay blackout-development blackout-subtitles blackout-enhanced-fmvs)
+set(packages blackout-graphics blackout-gameplay blackout-development blackout-subtitles blackout-enhanced-fmvs blackout-textureupscaler)
 set(archives)
 set(inputs)
 foreach(package IN LISTS packages)
