@@ -1,48 +1,48 @@
 {
   "keys": {
-    "blackout-rt/ambient_occlusion": "RTAO",
-    "blackout-rt/debug_view": "RT DEBUG VIEW",
+    "blackout-rt/ambient_occlusion": "AMBIENT OCCLUSION",
+    "blackout-rt/debug_view": "DEBUG VIEW",
     "blackout-rt/lightmaps": "LIGHTMAPS",
-    "blackout-rt/occlusion_radius": "RTAO RADIUS",
-    "blackout-rt/occlusion_strength": "RTAO STRENGTH",
-    "blackout-rt/quality": "RT QUALITY",
+    "blackout-rt/occlusion_radius": "RADIUS",
+    "blackout-rt/occlusion_strength": "STRENGTH",
+    "blackout-rt/quality": "QUALITY",
     "blackout-rt/ray_tracing": "RAY TRACING"
   },
   "translations": {
     "de": {
-      "blackout-rt/ambient_occlusion": "RTAO",
-      "blackout-rt/debug_view": "RT-Debug-Ansicht",
+      "blackout-rt/ambient_occlusion": "Umgebungsverdeckung",
+      "blackout-rt/debug_view": "Debug-Ansicht",
       "blackout-rt/lightmaps": "Lightmaps",
-      "blackout-rt/occlusion_radius": "RTAO-Radius",
-      "blackout-rt/occlusion_strength": "RTAO-Stärke",
-      "blackout-rt/quality": "RT-Qualität",
+      "blackout-rt/occlusion_radius": "Radius",
+      "blackout-rt/occlusion_strength": "Stärke",
+      "blackout-rt/quality": "Qualität",
       "blackout-rt/ray_tracing": "Raytracing"
     },
     "es": {
-      "blackout-rt/ambient_occlusion": "RTAO",
-      "blackout-rt/debug_view": "Vista de depuración RT",
+      "blackout-rt/ambient_occlusion": "Oclusión ambiental",
+      "blackout-rt/debug_view": "Vista de depuración",
       "blackout-rt/lightmaps": "Mapas de luz",
-      "blackout-rt/occlusion_radius": "Radio RTAO",
-      "blackout-rt/occlusion_strength": "Intensidad RTAO",
-      "blackout-rt/quality": "Calidad RT",
+      "blackout-rt/occlusion_radius": "Radio",
+      "blackout-rt/occlusion_strength": "Intensidad",
+      "blackout-rt/quality": "Calidad",
       "blackout-rt/ray_tracing": "Trazado de rayos"
     },
     "fr": {
-      "blackout-rt/ambient_occlusion": "RTAO",
-      "blackout-rt/debug_view": "Vue de débogage RT",
+      "blackout-rt/ambient_occlusion": "Occlusion ambiante",
+      "blackout-rt/debug_view": "Vue de débogage",
       "blackout-rt/lightmaps": "Cartes d'éclairage",
-      "blackout-rt/occlusion_radius": "Rayon RTAO",
-      "blackout-rt/occlusion_strength": "Intensité RTAO",
-      "blackout-rt/quality": "Qualité RT",
+      "blackout-rt/occlusion_radius": "Rayon",
+      "blackout-rt/occlusion_strength": "Intensité",
+      "blackout-rt/quality": "Qualité",
       "blackout-rt/ray_tracing": "Lancer de rayons"
     },
     "it": {
-      "blackout-rt/ambient_occlusion": "RTAO",
-      "blackout-rt/debug_view": "Vista di debug RT",
+      "blackout-rt/ambient_occlusion": "Occlusione ambientale",
+      "blackout-rt/debug_view": "Vista di debug",
       "blackout-rt/lightmaps": "Mappe di luce",
-      "blackout-rt/occlusion_radius": "Raggio RTAO",
-      "blackout-rt/occlusion_strength": "Intensità RTAO",
-      "blackout-rt/quality": "Qualità RT",
+      "blackout-rt/occlusion_radius": "Raggio",
+      "blackout-rt/occlusion_strength": "Intensità",
+      "blackout-rt/quality": "Qualità",
       "blackout-rt/ray_tracing": "Ray tracing"
     }
   }

@@ -39,7 +39,7 @@ namespace rt
         };
 
         constexpr const char* s_Switch[]{ "OFF", "ON" };
-        constexpr const char* s_Views[]{ "OFF", "GEOMETRY", "ALIGNMENT", "RTAO" };
+        constexpr const char* s_Views[]{ "OFF", "GEOMETRY", "ALIGNMENT", "OCCLUSION" };
         static_assert(std::size(s_Views) == static_cast<std::size_t>(DebugView::Mode::Count));
         constexpr const char* s_Qualities[]{ "LOW", "MEDIUM", "HIGH", "ULTRA" };
         static_assert(std::size(s_Qualities) == static_cast<std::size_t>(rt::Quality::Count));
@@ -120,7 +120,7 @@ namespace rt
         };
         static constexpr blackout::SharedOptions s_Category{ "ray-tracing", s_Group, 0, s_Rows, std::size(s_Rows) };
         // an effect is switched on its own row and tuned on the page that row opens
-        static constexpr const char* s_Occlusion = "RTAO";
+        static constexpr const char* s_Occlusion = "AMBIENT OCCLUSION";
         static constexpr blackout::MenuItem s_OcclusionRows[]{
             { 0, 0, 0, s_Occlusion, "blackout-rt/occlusion_strength", blackout::ControlKind::Value, Control::Strength, s_Provider },
             { 0, 0, 1, s_Occlusion, "blackout-rt/occlusion_radius", blackout::ControlKind::Value, Control::Radius, s_Provider }

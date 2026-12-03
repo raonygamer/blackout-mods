@@ -7,7 +7,7 @@
 
 namespace upscalers
 {
-    // The UPSCALER, FSR QUALITY and FSR SHARPNESS rows under Options > DISPLAY > MONITOR and their choices.
+    // The UPSCALER row under Options > DISPLAY > MONITOR, the rows of the page it opens, and their choices.
     class Settings
     {
     public:

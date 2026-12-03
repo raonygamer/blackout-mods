@@ -4,6 +4,7 @@
 #include <blackout/Preferences.hpp>
 #include <blackout/ServiceRef.hpp>
 #include <blackout/SettingAvailability.hpp>
+#include <blackout/SettingDetails.hpp>
 #include <blackout/SettingValues.hpp>
 #include <blackout/SharedOptions.hpp>
 #include <cstdio>
@@ -42,14 +43,24 @@ namespace upscalers
         static constexpr const char* s_Group = blackout::MonitorCategory.Title;
         // below RENDER SCALE
         static constexpr blackout::MenuItem s_Rows[]{
-            { 0, 0, 5, s_Group, "blackout-upscalers/upscaler", blackout::ControlKind::Value, Control::Upscaler, s_Provider },
-            { 0, 0, 6, s_Group, "blackout-upscalers/quality", blackout::ControlKind::Value, Control::Quality, s_Provider },
-            { 0, 0, 7, s_Group, "blackout-upscalers/sharpness", blackout::ControlKind::Value, Control::Sharpness, s_Provider }
+            { 0, 0, 5, s_Group, "blackout-upscalers/upscaler", blackout::ControlKind::Value, Control::Upscaler, s_Provider }
         };
         static constexpr auto s_Monitor = blackout::MonitorCategory.options(s_Rows, std::size(s_Rows));
+        // the upscaler is chosen on its own row and tuned on the page that row opens
+        static constexpr const char* s_Details = "UPSCALER";
+        static constexpr blackout::MenuItem s_DetailRows[]{
+            { 0, 0, 0, s_Details, "blackout-upscalers/quality", blackout::ControlKind::Value, Control::Quality, s_Provider },
+            { 0, 0, 1, s_Details, "blackout-upscalers/sharpness", blackout::ControlKind::Value, Control::Sharpness, s_Provider }
+        };
+        static constexpr blackout::SharedOptions s_Page{ "monitor.upscaler", s_Details, 0, s_DetailRows, std::size(s_DetailRows) };
+        static constexpr blackout::SettingDetails s_Opens{ [](int control) -> const char*
+        {
+            return control == Control::Upscaler ? "menu.shared.monitor.upscaler" : nullptr;
+        } };
         static constexpr blackout::SettingValues s_Values{ value, reset };
         static constexpr blackout::SettingAvailability s_Availability{ enabled };
-        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Monitor.publish(api, "blackout-upscalers");
+        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Monitor.publish(api, "blackout-upscalers") &&
+               s_Page.publish(api, "blackout-upscalers") && s_Opens.publish(api, s_Provider);
     }
 
     bool Settings::active() const

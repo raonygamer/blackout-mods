@@ -1,28 +1,28 @@
 {
   "keys": {
-    "blackout-upscalers/quality": "FSR QUALITY",
-    "blackout-upscalers/sharpness": "FSR SHARPNESS",
+    "blackout-upscalers/quality": "QUALITY",
+    "blackout-upscalers/sharpness": "SHARPNESS",
     "blackout-upscalers/upscaler": "UPSCALER"
   },
   "translations": {
     "de": {
-      "blackout-upscalers/quality": "FSR-Qualität",
-      "blackout-upscalers/sharpness": "FSR-Schärfe",
+      "blackout-upscalers/quality": "Qualität",
+      "blackout-upscalers/sharpness": "Schärfe",
       "blackout-upscalers/upscaler": "Upscaler"
     },
     "es": {
-      "blackout-upscalers/quality": "Calidad FSR",
-      "blackout-upscalers/sharpness": "Nitidez FSR",
+      "blackout-upscalers/quality": "Calidad",
+      "blackout-upscalers/sharpness": "Nitidez",
       "blackout-upscalers/upscaler": "Escalador"
     },
     "fr": {
-      "blackout-upscalers/quality": "Qualité FSR",
-      "blackout-upscalers/sharpness": "Netteté FSR",
+      "blackout-upscalers/quality": "Qualité",
+      "blackout-upscalers/sharpness": "Netteté",
       "blackout-upscalers/upscaler": "Mise à l'échelle"
     },
     "it": {
-      "blackout-upscalers/quality": "Qualità FSR",
-      "blackout-upscalers/sharpness": "Nitidezza FSR",
+      "blackout-upscalers/quality": "Qualità",
+      "blackout-upscalers/sharpness": "Nitidezza",
       "blackout-upscalers/upscaler": "Upscaler"
     }
   }

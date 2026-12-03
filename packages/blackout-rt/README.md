@@ -15,10 +15,10 @@ Each effect is switched on its own row. While that row is focused, X on a contro
 | Setting | Meaning |
 | --- | --- |
 | RAY TRACING | Turns the mod's effects on. Off by default |
-| RT QUALITY | LOW: half resolution, 1 ray. MEDIUM (default): half resolution, 2 rays. HIGH: full resolution, 1 ray. ULTRA: full resolution, 3 rays and the widest filter |
-| RTAO | Ray traced ambient occlusion; opens the two settings below |
-| RTAO STRENGTH | How much of the traced occlusion darkens the picture |
-| RTAO RADIUS | How far, in metres, a surface can occlude another |
+| QUALITY | LOW: half resolution, 1 ray. MEDIUM (default): half resolution, 2 rays. HIGH: full resolution, 1 ray. ULTRA: full resolution, 3 rays and the widest filter |
+| AMBIENT OCCLUSION | Ray traced ambient occlusion; opens the two settings below |
+| STRENGTH | How much of the traced occlusion darkens the picture |
+| RADIUS | How far, in metres, a surface can occlude another |
 
 Occlusion is multiplied into the picture after the world is drawn and before the weapon, effects and interface. It fades out between 60 and 120 metres.
 
@@ -38,7 +38,7 @@ The mod follows the level units the game streams and builds a ray tracing scene 
 | --- | --- |
 | GEOMETRY | The traced scene alone, shaded by surface direction and tinted by streaming slot |
 | ALIGNMENT | The traced scene compared with the game's depth: green they agree, blue missing from the traced scene, yellow the game draws something nearer (characters, props), red the traced scene is nearer |
-| RTAO | The filtered ambient occlusion alone |
+| OCCLUSION | The filtered ambient occlusion alone |
 
 ## Building
 

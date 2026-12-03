@@ -4,7 +4,7 @@
   "id": "blackout-upscalers",
   "uuid": "b2f4a6c8-5d1e-4f73-8a90-3c7e1d5b9f24",
   "name": "Upscalers",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "rydev",
   "description": "AMD FSR upscaling and anti-aliasing, set up under Options > DISPLAY > MONITOR.",
   "dependencies": [

@@ -2,11 +2,13 @@
 
 AMD FSR upscaling and anti-aliasing for BLACK. Settings are under **Options > DISPLAY > MONITOR**. Needs Runtime 2.27.0 and a host that offers the upscaler service.
 
+UPSCALER chooses the upscaler. While that row is focused, X on a controller or F on a keyboard opens its settings, QUALITY and SHARPNESS.
+
 | Setting | Meaning |
 | --- | --- |
 | UPSCALER | OFF (default), AUTO (the version AMD's library picks for the graphics card), or one of FSR 4, FSR 3 and FSR 2. Versions the library does not offer on this card are skipped |
-| FSR QUALITY | How large the world is drawn before it is upscaled: NATIVE AA (full size, anti-aliasing only), QUALITY (default, 1/1.5 of the window per axis), BALANCED (1/1.7), PERFORMANCE (1/2), ULTRA PERF. (1/3). The RENDER SCALE choice follows the game's row of that name; with any other choice the row has no effect |
-| FSR SHARPNESS | Sharpening applied after upscaling; OFF to 100%, default 40% |
+| QUALITY | How large the world is drawn before it is upscaled: NATIVE AA (full size, anti-aliasing only), QUALITY (default, 1/1.5 of the window per axis), BALANCED (1/1.7), PERFORMANCE (1/2), ULTRA PERF. (1/3). The RENDER SCALE choice follows the game's row of that name; with any other choice the row has no effect |
+| SHARPNESS | Sharpening applied after upscaling; OFF to 100%, default 40% |
 
 The interface is drawn at window resolution over the upscaled picture.
 
