@@ -1,4 +1,5 @@
 // The direction of the surface under a pixel, from the game's depth.
+#pragma once
 #include "Effect.hlsli"
 
 // view space position of a pixel, with a depth far beyond everything for sky

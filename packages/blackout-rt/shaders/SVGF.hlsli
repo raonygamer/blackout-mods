@@ -1,5 +1,6 @@
 // Spatiotemporal variance guided filtering (Schied et al. 2017) of a single value signal, stored with
 // its variance.
+#pragma once
 #include "Effect.hlsli"
 
 Texture2D<float4> Guides : register(t3);

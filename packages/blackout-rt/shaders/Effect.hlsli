@@ -1,5 +1,6 @@
 // What the ambient occlusion and denoising passes share. A signal texel stands for one pixel of the
 // camera's area, every Size.z pixels in each direction.
+#pragma once
 #include "View.hlsli"
 
 cbuffer Effect : register(b1)

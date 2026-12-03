@@ -1,4 +1,5 @@
 // The frame's camera. Matrices multiply row vectors; view space looks along +z.
+#pragma once
 cbuffer View : register(b0)
 {
     row_major float4x4 ViewToWorld;

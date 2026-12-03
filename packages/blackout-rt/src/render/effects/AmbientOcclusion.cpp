@@ -3,6 +3,7 @@
 #include "CompositeVertex.h"
 #include "Guides.h"
 #include "Occlusion.h"
+#include "Refine.h"
 #include <cmath>
 
 namespace rt
@@ -31,7 +32,23 @@ namespace rt
             m_Guides = m_Passes.compute(device, GuidesShader);
         if (!m_Trace)
             m_Trace = m_Passes.compute(device, OcclusionShader);
-        return m_Guides && m_Trace;
+        if (!m_Refine)
+            m_Refine = m_Passes.compute(device, RefineShader);
+        return m_Guides && m_Trace && m_Refine;
+    }
+
+    // new images hold no history: committed resources start out zeroed, which reads as no frames
+    bool AmbientOcclusion::configureRefinement(const blackout::SceneFrame& frame, std::uint32_t width, std::uint32_t height)
+    {
+        if (width == m_RefinedWidth && height == m_RefinedHeight && m_Refined[0].resource() && m_Refined[1].resource())
+            return true;
+        m_RefinedWidth = m_RefinedHeight = 0;
+        for (auto& refined : m_Refined)
+            if (!refined.create(frame, width, height, DXGI_FORMAT_R16G16B16A16_FLOAT))
+                return false;
+        m_RefinedWidth = width;
+        m_RefinedHeight = height;
+        return true;
     }
 
     ID3D12PipelineState* AmbientOcclusion::composite(ID3D12Device* device, DXGI_FORMAT format, UINT samples, bool shown)
@@ -77,6 +94,11 @@ namespace rt
             m_Width = width;
             m_Height = height;
         }
+        // texels that stand for several pixels leave the thinnest surfaces to be traced pixel by pixel
+        const bool refines = preset.PixelsPerTexel > 1;
+        const auto viewWidth = static_cast<std::uint32_t>(std::ceil(frame.ViewWidth)), viewHeight = static_cast<std::uint32_t>(std::ceil(frame.ViewHeight));
+        if (refines && !configureRefinement(frame, viewWidth, viewHeight))
+            return;
         EffectConstants effect{};
         effect.Size[0] = width;
         effect.Size[1] = height;
@@ -92,7 +114,14 @@ namespace rt
         m_Surfaces.record(m_Passes, m_Guides.Get());
         m_Passes.dispatch(m_Trace.Get(), { .Guides = &m_Surfaces.current(), .Output = &m_Noisy }, width, height);
         auto& filtered = m_Denoiser.record(m_Passes, m_Surfaces, m_Noisy, preset.Steps);
-        m_Passes.draw(output, { .Guides = &m_Surfaces.current(), .Signal = &filtered });
+        Texture* refined{};
+        if (refines)
+        {
+            m_Current ^= 1;
+            refined = &m_Refined[m_Current];
+            m_Passes.dispatch(m_Refine.Get(), { .Guides = &m_Surfaces.current(), .Signal = &filtered, .History = &m_Refined[m_Current ^ 1], .Output = refined }, viewWidth, viewHeight);
+        }
+        m_Passes.draw(output, { .Guides = &m_Surfaces.current(), .Signal = &filtered, .History = refined });
         m_Passes.end();
     }
 
@@ -101,5 +130,7 @@ namespace rt
         m_Surfaces.release(frame);
         m_Denoiser.release(frame);
         m_Noisy.release(frame);
+        for (auto& image : m_Refined)
+            image.release(frame);
     }
 }
