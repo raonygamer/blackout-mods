@@ -5,6 +5,7 @@ Texture2D<float4> Guides : register(t3);
 Texture2D<float2> Signal : register(t5);
 
 static const float s_FadeStart = 60, s_FadeEnd = 120; // view depths over which the effect leaves the haze alone
+static const float s_FullSupport = 0.05;              // the weight of matching texels from which they are fully believed
 
 [RootSignature(EFFECT_ROOT)]
 float4 vertex(uint id : SV_VertexID) : SV_Position
@@ -29,7 +30,9 @@ float openness(float2 pixel, float depth)
         value += weight * Signal.Load(int3(q, 0)).x;
         total += weight;
     }
-    return total > 1e-6 ? value / total : 1;
+    // A sample on a surface that hardly any texel stands for fades to open, rather than taking the whole
+    // occlusion of whatever matches it best or flipping to open where nothing does.
+    return total > 1e-6 ? lerp(1, value / total, saturate(total / s_FullSupport)) : 1;
 }
 
 float shade(float2 pixel, uint index)

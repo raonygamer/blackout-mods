@@ -25,6 +25,7 @@ Occlusion is multiplied into the picture after the world is drawn and before the
 Limits:
 
 - Only the level's static geometry occludes. Characters, moving objects, instanced scenery and cut out surfaces drawn with the world receive occlusion but cast none. What the game draws after the weapon, such as foliage and blended surfaces, gets neither.
+- Geometry only a pixel or two wide on screen, such as wires and distant lattices, receives no occlusion: its depth shows no surface direction.
 - Occlusion fades with distance but not with the level's fog, so far crevices can look stronger than their surroundings.
 - Moving objects have no motion vectors yet, so their occlusion can lag or turn noisy while they move.
 - The filter softens the sharpest occlusion, more so at LOW and MEDIUM.

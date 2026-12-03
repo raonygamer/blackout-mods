@@ -36,7 +36,9 @@ void main(uint3 id : SV_DispatchThreadID)
     if (!inside(id.xy))
         return;
     const float4 guide = Guides.Load(int3(id.xy, 0));
-    if (guide.w <= 0)
+    const float trust = length(guide.xyz);
+    // rays from a surface of unknown direction would start into whatever lies behind it
+    if (guide.w <= 0 || trust <= s_LeastTrust * 1.5)
     {
         Signal[id.xy] = float2(1, 0);
         return;
@@ -60,5 +62,5 @@ void main(uint3 id : SV_DispatchThreadID)
         }
         open += query.CommittedStatus() == COMMITTED_NOTHING;
     }
-    Signal[id.xy] = float2(open / rays, 0);
+    Signal[id.xy] = float2(lerp(1, open / rays, saturate(trust)), 0);
 }

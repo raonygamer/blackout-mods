@@ -11,6 +11,9 @@ cbuffer Effect : register(b1)
     uint4 Sequence;  // frame number, à-trous kernel radius
 };
 
+// the shortest a guide's normal is stored, so that it keeps its direction
+static const float s_LeastTrust = 1.0 / 32;
+
 cbuffer Step : register(b2)
 {
     uint StepWidth; // pixels between à-trous taps

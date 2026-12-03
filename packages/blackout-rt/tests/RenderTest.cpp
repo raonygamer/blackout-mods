@@ -74,8 +74,13 @@ namespace
             Used = 0;
             const float grey[4]{ 0.5f, 0.5f, 0.5f, 1 };
             Commands->ClearRenderTargetView(view, grey, 0, nullptr);
-            const float stored = drawnDepth > 0 ? s_Far / (s_Far - s_Near) * (1 - s_Near / drawnDepth) : 1;
-            Commands->ClearDepthStencilView(depthView, D3D12_CLEAR_FLAG_DEPTH, stored, 0, 0, nullptr);
+            const auto stored = [](float distance)
+            {
+                return distance > 0 ? s_Far / (s_Far - s_Near) * (1 - s_Near / distance) : 1;
+            };
+            Commands->ClearDepthStencilView(depthView, D3D12_CLEAR_FLAG_DEPTH, stored(drawnDepth), 0, 0, nullptr);
+            if (!Thin.empty())
+                Commands->ClearDepthStencilView(depthView, D3D12_CLEAR_FLAG_DEPTH, stored(ThinDepth), 0, static_cast<UINT>(Thin.size()), Thin.data());
             const blackout::SceneFrame frame{ Device.Get(), Commands.Get(), colour.Get(), depth.Get(), view.ptr, DXGI_FORMAT_B8G8R8A8_UNORM, s_Width, s_Height, samples,
                                               0, 0, float(s_Width), float(s_Height), 0, 1, ++Frame, camera, this, allocate, retain };
             renderer.record(frame, meshes, options);
@@ -111,6 +116,9 @@ namespace
         }
 
         ComPtr<ID3D12Device> Device;
+        // parts of the drawn depth holding a surface at their own distance, absent from the traced scene
+        std::vector<D3D12_RECT> Thin;
+        float ThinDepth{};
 
     private:
         ComPtr<ID3D12Resource> texture(DXGI_FORMAT format, UINT samples, D3D12_RESOURCE_FLAGS flags, D3D12_RESOURCE_STATES state)
@@ -247,6 +255,17 @@ namespace
         };
         const auto flat = settle({ wall }, 12);
         check(std::abs(block(flat, 8, 56, 16).first - 128) <= 3 && std::abs(block(flat, 56, 56, 16).first - 128) <= 3, "occlusion: an open wall does not shadow itself");
+
+        // an upright and a level wire, one pixel wide, just in front of the wall: no surface direction can be
+        // told from their depth, so they must not be traced as one
+        host.Thin = { { 40, 0, 41, s_Height }, { 0, 90, s_Width, 91 } };
+        host.ThinDepth = 9.8f;
+        const auto wired = settle({ wall }, 12);
+        host.Thin.clear();
+        const auto upright = block(wired, 40, 40, 1).first, level = block(wired, 80, 90, 1).first, behind = block(wired, 36, 40, 3).first;
+        std::printf("wires: upright %.1f, level %.1f, wall beside %.1f\n", upright, level, behind);
+        check(std::abs(upright - 128) <= 6 && std::abs(level - 128) <= 6, "occlusion: thin geometry is not darkened");
+        check(std::abs(behind - 128) <= 3, "occlusion: nor is the wall beside it");
 
         // The expected values integrate the fin's share of the cosine weighted hemisphere at those pixels. The
         // filter softens the peak close to the fin, more so at the lower qualities.
