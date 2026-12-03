@@ -24,6 +24,13 @@ namespace development
         return choice < s_Levels.size() && s_Request.compare_exchange_strong(idle, s_Levels[choice]);
     }
 
+    bool MissionSelection::restart()
+    {
+        const auto game = *retail::Game::Current;
+        int idle = s_Idle;
+        return game && s_Request.compare_exchange_strong(idle, int(game->Level));
+    }
+
     void MissionSelection::clear()
     {
         s_Request.store(s_Unavailable);

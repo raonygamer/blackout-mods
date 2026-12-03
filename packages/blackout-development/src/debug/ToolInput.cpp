@@ -1,5 +1,7 @@
 #include "ToolInput.hpp"
 #include "FreeCamera.hpp"
+#include "enemies/EnemyDirector.hpp"
+#include "panel/DevMenu.hpp"
 #include <blackout/InputCapture.hpp>
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -11,6 +13,17 @@ namespace development
         if (key == VK_ESCAPE && FreeCamera::panelOpen())
         {
             FreeCamera::setPanel(false);
+            return true;
+        }
+        if ((key == 'G' || key == 'X') && FreeCamera::flying() && !FreeCamera::panelOpen())
+        {
+            if (!repeated)
+            {
+                if (key == 'G')
+                    DevMenu::requestSpawn();
+                else
+                    EnemyDirector::freeze(!EnemyDirector::frozen());
+            }
             return true;
         }
         if (key != VK_F6 && key != VK_F7 && key != VK_F10)

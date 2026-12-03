@@ -8,7 +8,7 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 | --- | --- |
 | Graphics | MSAA, SMAA, filtering, draw distance and reload blur |
 | Gameplay | Black Ops mission options, M16A2 availability and realistic round speeds |
-| Development | Free camera, mission selection and development tools |
+| Development | Free camera, tabbed developer menu, AI spawning and control, chessboard arena and mission tools |
 | Subtitles | Dialogue, radio and enemy speech with timed word highlighting |
 | Enhanced FMVs | 17 high-resolution replacement movies |
 | Texture Upscaler | Real-ESRGAN texture upscaling on your graphics card, from a button in the game |

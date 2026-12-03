@@ -1,6 +1,24 @@
 # Blackout Development
 
-Press F6 during gameplay to detach the camera. Use WASD and the mouse to fly, Space and Ctrl to move vertically, and Shift for faster movement. Press F6 again to return to the player. F7 opens the developer panel for flight speed, pickups and mission selection. Opening the panel holds the free camera in place.
+Press F6 during gameplay to detach the camera. Use WASD and the mouse to fly, Space and Ctrl to move vertically, and Shift for faster movement. Press F6 again to return to the player. While flying, G spawns the character chosen on the Spawn tab and X freezes or releases the AI. F7 opens the developer menu. Opening it holds the free camera in place.
+
+### Developer menu
+
+Click a tab, press Q or E, or pull a controller trigger to switch.
+
+| Tab | Contents |
+| --- | --- |
+| Camera | Free camera, flight speed, moving the player to the view |
+| Player | Invulnerability, endless ammunition, health, position |
+| Enemies | Freeze or blind the AI, remove enemies, and inspect one character: health, target, firing behaviour and state stack. Set its target (you or another AI), move it, move to it |
+| Spawn | Characters and pickups in front of the view, and blocking the level's own spawns |
+| World | Chessboard arena, mission areas, missions and tools from other mods |
+
+The AI and player tools need the US executable. Characters can only be spawned from types the loaded level has asked for since it loaded, and the game runs at most 16 AI characters, squad included. Spawned copies have no orders and no grenades. **Set target** between two AI characters overrides their choice of target; whether their shots hurt each other is up to the game.
+
+### Chessboard arena
+
+**World → Restart mission as an empty arena** reloads the current mission with its level textures repainted as a chessboard and its character spawns blocked, then you spawn what you want to test. The arena uses the mission's geometry, collision and navigation: it is not a flat board. Characters placed by something other than the spawn command still appear; remove them from the Enemies tab. Mission scripts that wait for blocked characters may not progress.
 
 ### Frame capture
 
