@@ -1,10 +1,12 @@
 # Ray Tracing
 
-Hardware ray tracing for BLACK. Settings are under **Options > DISPLAY > GRAPHICS > RAY TRACING**. It needs a graphics card and driver with DirectX Raytracing 1.1 and shader model 6.5; on anything else the rows read UNSUPPORTED and the game draws as before.
+Hardware ray tracing for BLACK. **Options > DISPLAY > GRAPHICS > RAY TRACING** switches it on; while that row is focused, X on a controller or F on a keyboard opens its settings. It needs a graphics card and driver with DirectX Raytracing 1.1 and shader model 6.5; on anything else the rows read UNSUPPORTED and the game draws as before.
 
 ## Lightmaps
 
-**Options > DISPLAY > GRAPHICS > LIGHTMAPS** keeps the game's baked lighting and is on by default. The choice is saved, but switching it off changes nothing yet: replacing the baked lighting needs ray traced global illumination and shadows, which are not made.
+**Options > DISPLAY > GRAPHICS > LIGHTMAPS** keeps the game's baked lighting and is on by default. It needs neither ray tracing nor its hardware.
+
+Switched off, every lightmap is replaced by its own average colour and strength: baked shadows, lamps and corner shading go, and each area keeps roughly its brightness. The picture looks flat, because the ray traced global illumination and shadows meant to light it are not made yet. The mod reads the game disc to find the lightmaps once their row has been shown, which takes some seconds; switched off sooner than that, the change appears when the reading is done.
 
 ## Ambient occlusion
 
@@ -14,8 +16,8 @@ Each effect is switched on its own row. While that row is focused, X on a contro
 
 | Setting | Meaning |
 | --- | --- |
-| RAY TRACING | Turns the mod's effects on. Off by default |
-| QUALITY | LOW: half resolution, 1 ray. MEDIUM (default): half resolution, 2 rays. HIGH: full resolution, 1 ray. ULTRA: full resolution, 3 rays and the widest filter |
+| RAY TRACING | On the GRAPHICS page. Turns the mod's effects on, off by default; opens the settings below |
+| QUALITY | LOW: half resolution, 1 ray. MEDIUM (default): half resolution, 2 rays. HIGH: full resolution, 1 ray. ULTRA: full resolution, 3 rays and the widest filter. At half resolution, rails and ledges too thin for it get rays of their own pixel by pixel |
 | AMBIENT OCCLUSION | Ray traced ambient occlusion; opens the two settings below |
 | STRENGTH | How much of the traced occlusion darkens the picture |
 | RADIUS | How far, in metres, a surface can occlude another |

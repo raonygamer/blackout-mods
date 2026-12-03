@@ -1,3 +1,4 @@
+#include "lighting/FlatLightmaps.hpp"
 #include "render/Renderer.hpp"
 #include "scene/LevelScene.hpp"
 #include "settings/Settings.hpp"
@@ -37,6 +38,11 @@ BLACKOUT_EXPORT bool BlackoutLoad(const blackout::ModAPI* api, const char*)
     s_Scene = std::make_unique<rt::LevelScene>(*api);
     s_Renderer = std::make_unique<rt::Renderer>();
     const auto* camera = api->findSymbol(s_CameraBegin);
-    return camera && blackout::LocalizationAssets::publish(*api, "assets/translations/menu.json") && rt::Settings::publish(*api, *s_Renderer) &&
+    return camera && blackout::LocalizationAssets::publish(*api, "assets/translations/menu.json") && rt::FlatLightmaps::publish(*api) && rt::Settings::publish(*api, *s_Renderer) &&
            api->registerHook(camera->GuestAddress, cameraBegin, &s_Begin) && api->publishService((std::string(blackout::ScenePassPrefix) + "50.blackout-rt").c_str(), &s_Pass);
+}
+
+BLACKOUT_EXPORT void BlackoutUnload()
+{
+    rt::FlatLightmaps::release();
 }

@@ -8,6 +8,7 @@ include(cmake/Shaders.cmake)
 
 blackout_add_package(blackout-rt
     src/Mod.cpp
+    src/lighting/FlatLightmaps.cpp
     src/render/AccelerationStructures.cpp
     src/render/DebugView.cpp
     src/render/EffectPasses.cpp

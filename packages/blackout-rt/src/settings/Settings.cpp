@@ -1,7 +1,7 @@
 #include "Settings.hpp"
+#include "lighting/FlatLightmaps.hpp"
 #include <atomic>
 #include <blackout/MenuItem.hpp>
-#include <blackout/OptionBranch.hpp>
 #include <blackout/Preferences.hpp>
 #include <blackout/ServiceRef.hpp>
 #include <blackout/SettingAvailability.hpp>
@@ -66,6 +66,8 @@ namespace rt
             choice.Value = value;
             if (blackout::ServiceRef<blackout::Preferences> preferences(*s_API, blackout::PreferencesService); preferences)
                 preferences->write({ choice.Key, blackout::PreferenceType::Integer, value });
+            if (&choice == &s_Choices[Control::Lightmaps])
+                FlatLightmaps::flatten(!value);
         }
 
         void value(int control, int step, char* text, std::size_t size)
@@ -73,7 +75,10 @@ namespace rt
             if (control < 0 || control >= Control::Count)
                 return;
             auto& choice = s_Choices[control];
-            if (s_Renderer->support() == Support::Unavailable)
+            if (control == Control::Lightmaps)
+                FlatLightmaps::prepare();
+            // the lightmaps need no ray tracing hardware
+            if (s_Renderer->support() == Support::Unavailable && control != Control::Lightmaps)
             {
                 std::snprintf(text, size, "%s", "UNSUPPORTED");
                 return;
@@ -91,10 +96,12 @@ namespace rt
 
         bool enabled(int control)
         {
+            // LIGHTMAPS needs neither ray tracing nor its hardware
+            if (control == Control::Lightmaps)
+                return true;
             if (s_Renderer->support() == Support::Unavailable)
                 return false;
-            // LIGHTMAPS sits outside the ray tracing page and can be chosen before ray tracing is on
-            return control == Control::Enabled || control == Control::Lightmaps || s_Choices[Control::Enabled].Value;
+            return control == Control::Enabled || s_Choices[Control::Enabled].Value;
         }
     }
 
@@ -111,9 +118,9 @@ namespace rt
             preferences->read(saved);
             choice.Value = saved[0].Value >= 0 && saved[0].Value < choice.Values ? static_cast<int>(saved[0].Value) : choice.Default;
         }
+        FlatLightmaps::flatten(!s_Choices[Control::Lightmaps].Value);
         static constexpr const char* s_Group = "RAY TRACING";
         static constexpr blackout::MenuItem s_Rows[]{
-            { 0, 0, 1, s_Group, "blackout-rt/ray_tracing", blackout::ControlKind::Value, Control::Enabled, s_Provider },
             { 0, 0, 2, s_Group, "blackout-rt/quality", blackout::ControlKind::Value, Control::Quality, s_Provider },
             { 0, 0, 10, s_Group, "blackout-rt/ambient_occlusion", blackout::ControlKind::Value, Control::Occlusion, s_Provider },
             { 0, 0, 90, s_Group, "blackout-rt/debug_view", blackout::ControlKind::Value, Control::Debug, s_Provider }
@@ -128,17 +135,19 @@ namespace rt
         static constexpr blackout::SharedOptions s_OcclusionPage{ "ray-tracing.rtao", s_Occlusion, 0, s_OcclusionRows, std::size(s_OcclusionRows) };
         static constexpr blackout::SettingDetails s_Details{ [](int control) -> const char*
         {
+            if (control == Control::Enabled)
+                return "menu.shared.ray-tracing";
             return control == Control::Occlusion ? "menu.shared.ray-tracing.rtao" : nullptr;
         } };
         static constexpr const char* s_GraphicsGroup = blackout::GraphicsCategory.Title;
         static constexpr blackout::MenuItem s_GraphicsRows[]{
-            { 0, 1, 90, s_GraphicsGroup, "blackout-rt/lightmaps", blackout::ControlKind::Value, Control::Lightmaps, s_Provider }
+            { 0, 1, 90, s_GraphicsGroup, "blackout-rt/lightmaps", blackout::ControlKind::Value, Control::Lightmaps, s_Provider },
+            { 0, 1, 100, s_GraphicsGroup, "blackout-rt/ray_tracing", blackout::ControlKind::Value, Control::Enabled, s_Provider }
         };
         static constexpr auto s_Graphics = blackout::GraphicsCategory.options(s_GraphicsRows, std::size(s_GraphicsRows));
-        static constexpr blackout::OptionBranch s_Branch{ blackout::GraphicsCategory.Screen, "menu.shared.ray-tracing", "blackout-rt/ray_tracing", 100 };
         static constexpr blackout::SettingValues s_Values{ value, reset };
         static constexpr blackout::SettingAvailability s_Availability{ enabled };
-        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Category.publish(api, "blackout-rt") && s_OcclusionPage.publish(api, "blackout-rt") && s_Details.publish(api, s_Provider) && s_Graphics.publish(api, "blackout-rt") && s_Branch.publish(api);
+        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Category.publish(api, "blackout-rt") && s_OcclusionPage.publish(api, "blackout-rt") && s_Details.publish(api, s_Provider) && s_Graphics.publish(api, "blackout-rt");
     }
 
     RenderOptions Settings::options()
