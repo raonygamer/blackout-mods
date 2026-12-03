@@ -6,11 +6,13 @@ Hardware ray tracing for BLACK. Settings are under **Options > DISPLAY > GRAPHIC
 
 Rays from every visible surface into the level darken corners, contact lines and enclosed places. The noisy result of one to three rays is cleaned up by the mod's own spatiotemporal variance guided filter (SVGF, [Schied et al. 2017](https://research.nvidia.com/publication/2017-07_spatiotemporal-variance-guided-filtering-real-time-reconstruction-radiance)), which reuses earlier frames and then smooths along surfaces.
 
+Each effect is switched on its own row. While that row is focused, X on a controller or F on a keyboard opens the effect's settings.
+
 | Setting | Meaning |
 | --- | --- |
 | RAY TRACING | Turns the mod's effects on. Off by default |
 | RT QUALITY | LOW: half resolution, 1 ray. MEDIUM (default): half resolution, 2 rays. HIGH: full resolution, 1 ray. ULTRA: full resolution, 3 rays and the widest filter |
-| RTAO | Ray traced ambient occlusion |
+| RTAO | Ray traced ambient occlusion; opens the two settings below |
 | RTAO STRENGTH | How much of the traced occlusion darkens the picture |
 | RTAO RADIUS | How far, in metres, a surface can occlude another |
 

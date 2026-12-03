@@ -5,6 +5,7 @@
 #include <blackout/Preferences.hpp>
 #include <blackout/ServiceRef.hpp>
 #include <blackout/SettingAvailability.hpp>
+#include <blackout/SettingDetails.hpp>
 #include <blackout/SettingValues.hpp>
 #include <blackout/SharedOptions.hpp>
 #include <cstdio>
@@ -90,10 +91,7 @@ namespace rt
         {
             if (s_Renderer->support() == Support::Unavailable)
                 return false;
-            if (control == Control::Enabled)
-                return true;
-            const bool occlusionShape = control == Control::Strength || control == Control::Radius;
-            return s_Choices[Control::Enabled].Value && (!occlusionShape || s_Choices[Control::Occlusion].Value);
+            return control == Control::Enabled || s_Choices[Control::Enabled].Value;
         }
     }
 
@@ -115,16 +113,25 @@ namespace rt
             { 0, 0, 1, s_Group, "blackout-rt/ray_tracing", blackout::ControlKind::Value, Control::Enabled, s_Provider },
             { 0, 0, 2, s_Group, "blackout-rt/quality", blackout::ControlKind::Value, Control::Quality, s_Provider },
             { 0, 0, 10, s_Group, "blackout-rt/ambient_occlusion", blackout::ControlKind::Value, Control::Occlusion, s_Provider },
-            { 0, 0, 11, s_Group, "blackout-rt/occlusion_strength", blackout::ControlKind::Value, Control::Strength, s_Provider },
-            { 0, 0, 12, s_Group, "blackout-rt/occlusion_radius", blackout::ControlKind::Value, Control::Radius, s_Provider },
             { 0, 0, 90, s_Group, "blackout-rt/debug_view", blackout::ControlKind::Value, Control::Debug, s_Provider }
         };
         static constexpr blackout::SharedOptions s_Category{ "ray-tracing", s_Group, 0, s_Rows, std::size(s_Rows) };
+        // an effect is switched on its own row and tuned on the page that row opens
+        static constexpr const char* s_Occlusion = "RTAO";
+        static constexpr blackout::MenuItem s_OcclusionRows[]{
+            { 0, 0, 0, s_Occlusion, "blackout-rt/occlusion_strength", blackout::ControlKind::Value, Control::Strength, s_Provider },
+            { 0, 0, 1, s_Occlusion, "blackout-rt/occlusion_radius", blackout::ControlKind::Value, Control::Radius, s_Provider }
+        };
+        static constexpr blackout::SharedOptions s_OcclusionPage{ "ray-tracing.rtao", s_Occlusion, 0, s_OcclusionRows, std::size(s_OcclusionRows) };
+        static constexpr blackout::SettingDetails s_Details{ [](int control) -> const char*
+        {
+            return control == Control::Occlusion ? "menu.shared.ray-tracing.rtao" : nullptr;
+        } };
         static constexpr auto s_Graphics = blackout::GraphicsCategory.options();
         static constexpr blackout::OptionBranch s_Branch{ blackout::GraphicsCategory.Screen, "menu.shared.ray-tracing", "blackout-rt/ray_tracing", 100 };
         static constexpr blackout::SettingValues s_Values{ value, reset };
         static constexpr blackout::SettingAvailability s_Availability{ enabled };
-        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Category.publish(api, "blackout-rt") && s_Graphics.publish(api, "blackout-rt") && s_Branch.publish(api);
+        return api.publishService(s_Provider, &s_Values) && s_Availability.publish(api, s_Provider) && s_Category.publish(api, "blackout-rt") && s_OcclusionPage.publish(api, "blackout-rt") && s_Details.publish(api, s_Provider) && s_Graphics.publish(api, "blackout-rt") && s_Branch.publish(api);
     }
 
     RenderOptions Settings::options()
