@@ -68,23 +68,11 @@ namespace rt
                 preferences->write({ choice.Key, blackout::PreferenceType::Integer, value });
         }
 
-        // Without its lightmaps the level is lit by traced global illumination, occlusion and shadows alone,
-        // so all three have to be on. Global illumination and shadows are not made yet.
-        bool lightmapsReplaceable()
-        {
-            return false;
-        }
-
         void value(int control, int step, char* text, std::size_t size)
         {
             if (control < 0 || control >= Control::Count)
                 return;
             auto& choice = s_Choices[control];
-            if (control == Control::Lightmaps && !lightmapsReplaceable())
-            {
-                std::snprintf(text, size, "%s", choice.Names[1]);
-                return;
-            }
             if (s_Renderer->support() == Support::Unavailable)
             {
                 std::snprintf(text, size, "%s", "UNSUPPORTED");
@@ -103,11 +91,10 @@ namespace rt
 
         bool enabled(int control)
         {
-            if (control == Control::Lightmaps)
-                return lightmapsReplaceable();
             if (s_Renderer->support() == Support::Unavailable)
                 return false;
-            return control == Control::Enabled || s_Choices[Control::Enabled].Value;
+            // LIGHTMAPS sits outside the ray tracing page and can be chosen before ray tracing is on
+            return control == Control::Enabled || control == Control::Lightmaps || s_Choices[Control::Enabled].Value;
         }
     }
 

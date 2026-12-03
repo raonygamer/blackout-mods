@@ -4,7 +4,7 @@ Hardware ray tracing for BLACK. Settings are under **Options > DISPLAY > GRAPHIC
 
 ## Lightmaps
 
-**Options > DISPLAY > GRAPHICS > LIGHTMAPS** keeps the game's baked lighting and is on by default. Switching it off will replace that lighting with ray traced light, so it needs ray traced global illumination, ambient occlusion and shadows all on. Global illumination and shadows are not made yet: the row reads ON and cannot be changed.
+**Options > DISPLAY > GRAPHICS > LIGHTMAPS** keeps the game's baked lighting and is on by default. The choice is saved, but switching it off changes nothing yet: replacing the baked lighting needs ray traced global illumination and shadows, which are not made.
 
 ## Ambient occlusion
 
