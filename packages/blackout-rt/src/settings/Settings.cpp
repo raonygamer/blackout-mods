@@ -37,7 +37,7 @@ namespace rt
         };
 
         constexpr const char* s_Switch[]{ "OFF", "ON" };
-        constexpr const char* s_Views[]{ "OFF", "GEOMETRY", "ALIGNMENT", "OCCLUSION" };
+        constexpr const char* s_Views[]{ "OFF", "GEOMETRY", "ALIGNMENT", "RTAO" };
         static_assert(std::size(s_Views) == static_cast<std::size_t>(DebugView::Mode::Count));
         constexpr const char* s_Qualities[]{ "LOW", "MEDIUM", "HIGH", "ULTRA" };
         static_assert(std::size(s_Qualities) == static_cast<std::size_t>(rt::Quality::Count));
