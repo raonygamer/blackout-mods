@@ -1,0 +1,24 @@
+{
+  "keys": {
+    "blackout-rt/debug_view": "DEBUG VIEW",
+    "blackout-rt/ray_tracing": "RAY TRACING"
+  },
+  "translations": {
+    "de": {
+      "blackout-rt/debug_view": "Debug-Ansicht",
+      "blackout-rt/ray_tracing": "Raytracing"
+    },
+    "es": {
+      "blackout-rt/debug_view": "Vista de depuración",
+      "blackout-rt/ray_tracing": "Trazado de rayos"
+    },
+    "fr": {
+      "blackout-rt/debug_view": "Vue de débogage",
+      "blackout-rt/ray_tracing": "Lancer de rayons"
+    },
+    "it": {
+      "blackout-rt/debug_view": "Vista di debug",
+      "blackout-rt/ray_tracing": "Ray tracing"
+    }
+  }
+}

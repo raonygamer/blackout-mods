@@ -12,6 +12,7 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 | Subtitles | Dialogue, radio and enemy speech with timed word highlighting |
 | Enhanced FMVs | 17 high-resolution replacement movies |
 | Texture Upscaler | Real-ESRGAN texture upscaling on your graphics card, from a button in the game |
+| Ray Tracing | Hardware ray tracing, in development: level geometry in the traced scene with debug views |
 
 Each module is an ordinary directory under `packages/`. The checkout pins the public SDK and packaging tools in the `packages/blackout-runtime/` submodule. Building optional modules requires CMake 3.25+, Python 3, a C++23 compiler and the Windows x64 SDK. On Linux the cross-build uses LLVM and an xwin SDK with `XWIN_ROOT` set. [Toolchain setup](https://github.com/raonygamer/blackout#building)
 
@@ -28,7 +29,7 @@ cmake --preset linux-release
 cmake --build out/build/linux-release --target blackout-graphics --parallel 2
 ```
 
-The `-c url...` setting fetches over HTTPS the nested sources that name SSH addresses. Configuring the collection also needs the [Texture Upscaler's tools](packages/blackout-texture-upscaler/README.md#build).
+The `-c url...` setting fetches over HTTPS the nested sources that name SSH addresses. Configuring the collection also needs the [Texture Upscaler's tools](packages/blackout-texture-upscaler/README.md#build) and the shader compiler for [Ray Tracing](packages/blackout-rt/README.md#building).
 
 To build Graphics in isolation, configure `packages/blackout-graphics` as the CMake source directory. Supply `-DCMAKE_TOOLCHAIN_FILE="$PWD/packages/blackout-runtime/cmake/toolchains/xwin.cmake"` when cross-compiling from Linux. Each module finds the pinned SDK beside its directory. Set `BLACKOUT_RUNTIME_SOURCE` to use another SDK checkout.
 
