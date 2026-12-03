@@ -1,5 +1,6 @@
 #include "ImageOps.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace upscaler
@@ -63,5 +64,62 @@ namespace upscaler
         result.resize(width, height);
         pass(narrow, width, image.Height, height, std::size_t(width) * 4, 4, result.Data, std::size_t(width) * 4, 4);
         return result;
+    }
+
+    void restore(Pixels& result, const Pixels& original, bool repeats, Fidelity colour, Fidelity alpha)
+    {
+        if (result.Width < original.Width || result.Height < original.Height || original.Data.empty())
+            return;
+
+        // the two texels of the original around a position of the result, and the share of the second
+        struct Tap
+        {
+            std::uint32_t First, Second;
+            float Share;
+        };
+
+        const auto taps = [repeats](std::uint32_t from, std::uint32_t to)
+        {
+            std::vector<Tap> result(to);
+            for (std::uint32_t i = 0; i < to; ++i)
+            {
+                const float at = (i + 0.5f) * from / to - 0.5f;
+                const auto low = static_cast<std::int64_t>(std::floor(at));
+                const auto index = [&](std::int64_t value)
+                {
+                    return repeats ? std::uint32_t((value + from) % from) : std::uint32_t(std::clamp<std::int64_t>(value, 0, from - 1));
+                };
+                result[i] = { index(low), index(low + 1), at - low };
+            }
+            return result;
+        };
+        const auto across = taps(original.Width, result.Width), down = taps(original.Height, result.Height);
+        std::vector<float> difference(original.Data.size());
+        for (int pass = 0; pass < std::max(colour.Passes, alpha.Passes); ++pass)
+        {
+            const auto reduced = shrink(result, original.Width, original.Height);
+            for (std::size_t i = 0; i < difference.size(); ++i) difference[i] = float(original.Data[i]) - float(reduced.Data[i]);
+            const float strength[4]{
+                pass < colour.Passes ? colour.Strength : 0.0f, pass < colour.Passes ? colour.Strength : 0.0f,
+                pass < colour.Passes ? colour.Strength : 0.0f, pass < alpha.Passes ? alpha.Strength : 0.0f
+            };
+            auto* out = result.Data.data();
+            for (std::uint32_t y = 0; y < result.Height; ++y)
+            {
+                const auto* above = difference.data() + std::size_t(down[y].First) * original.Width * 4;
+                const auto* below = difference.data() + std::size_t(down[y].Second) * original.Width * 4;
+                for (std::uint32_t x = 0; x < result.Width; ++x, out += 4)
+                {
+                    const auto& tap = across[x];
+                    for (int c = 0; c < 4; ++c)
+                    {
+                        const float top = std::lerp(above[tap.First * 4 + c], above[tap.Second * 4 + c], tap.Share);
+                        const float bottom = std::lerp(below[tap.First * 4 + c], below[tap.Second * 4 + c], tap.Share);
+                        const float value = out[c] + strength[c] * std::lerp(top, bottom, down[y].Share);
+                        out[c] = std::uint8_t(std::clamp(value + 0.5f, 0.0f, 255.0f));
+                    }
+                }
+            }
+        }
     }
 }

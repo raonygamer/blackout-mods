@@ -23,4 +23,15 @@ namespace upscaler
     Pixels crop(const Pixels& image, std::uint32_t margin);
     // reduces by averaging the covered area; neither side may grow
     Pixels shrink(const Pixels& image, std::uint32_t width, std::uint32_t height);
+
+    // How far an enlargement is pulled back towards its original.
+    struct Fidelity
+    {
+        float Strength; // of each correction, 0 to 1
+        int Passes;
+    };
+
+    // Brings back what an enlargement lost, such as grain, contrast and overall colour: each pass measures how the
+    // reduced result differs from the original and adds that difference back. What is finer than the original stays.
+    void restore(Pixels& result, const Pixels& original, bool repeats, Fidelity colour, Fidelity alpha);
 }

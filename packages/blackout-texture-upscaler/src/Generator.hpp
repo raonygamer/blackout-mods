@@ -29,12 +29,12 @@ namespace upscaler
     struct Progress
     {
         upscaler::Phase Phase;
-        std::uint32_t Ready, Total; // textures in the cache and on the disc
+        std::uint32_t Ready, Total; // textures in the cache and on the disc that are upscaled
         std::uint64_t Bytes;        // of every profile's cache
         std::string Problem;        // why the last run ended early, empty otherwise
     };
 
-    // Owns the thread that reads the disc's textures, upscales the ones the cache lacks and writes them there. Every
+    // Owns the thread that reads the disc's textures, upscales the pictures the cache lacks and writes them there. Every
     // method returns at once and may be called from the menu.
     class Generator
     {
@@ -56,6 +56,8 @@ namespace upscaler
         {
             std::uint32_t Index;
             std::uint64_t Key;
+            std::uint32_t Levels; // mips the game stores
+            bool Mask;            // the alpha gates a reflection
             std::vector<std::string> Paths;
         };
 
@@ -73,7 +75,7 @@ namespace upscaler
         const std::filesystem::path m_Models, m_Root;
         // the worker's
         std::vector<Texture> m_Textures;
-        std::unordered_map<std::uint64_t, std::filesystem::path> m_Images; // by pixels, this run
+        std::unordered_map<std::uint64_t, std::filesystem::path> m_Images; // by pixels and treatment, this run
         // shared
         mutable std::mutex m_Mutex;
         std::condition_variable_any m_Wake;

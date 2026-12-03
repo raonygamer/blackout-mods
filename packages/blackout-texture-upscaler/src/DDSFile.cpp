@@ -55,11 +55,12 @@ namespace upscaler
         }
     }
 
-    bool writeDDS(const std::filesystem::path& path, const Pixels& image, bool compress)
+    bool writeDDS(const std::filesystem::path& path, const Pixels& image, std::uint32_t levels, bool compress)
     {
         compress = compress && image.Width % 4 == 0 && image.Height % 4 == 0;
-        std::uint32_t levels = 1;
-        while ((std::max(image.Width, image.Height) >> levels) != 0) ++levels;
+        std::uint32_t chain = 1;
+        while ((std::max(image.Width, image.Height) >> chain) != 0) ++chain;
+        levels = std::clamp(levels, 1u, chain);
         std::array<std::uint32_t, 37> header{};
         header[0] = 0x20534444; // "DDS "
         header[1] = 124;

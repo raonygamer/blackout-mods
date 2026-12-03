@@ -16,6 +16,29 @@ namespace upscaler
         // textures that fail one after another mean the device is gone
         constexpr std::uint32_t s_MaximumFailures = 8;
 
+        // enough of the original's grain, contrast and colour without bringing back its compression blocks
+        constexpr Fidelity s_Colour{ 0.75f, 2 };
+        // a reflection's strength is read from this alpha, so it keeps the original's values
+        constexpr Fidelity s_Mask{ 1.0f, 3 };
+        constexpr Fidelity s_AsEnlarged{ 0.0f, 0 };
+
+        // Only pictures are upscaled. Lightmaps and reflection images are data the lighting depends on, and what no
+        // material describes is left alone. A texture shared by several materials has all their roles.
+        bool isPicture(std::uint32_t roles)
+        {
+            using Role = blackout::TextureRole;
+            return (roles & Role::Colour) && !(roles & (Role::Lightmap | Role::Reflection));
+        }
+
+        // as many mips as keep the smallest the game stores, so minified surfaces and reflections filter as they did
+        std::uint32_t levelsFor(const Pixels& result, const Pixels& original, std::uint32_t originalLevels)
+        {
+            const auto smallest = std::max(std::max(original.Width, original.Height) >> (std::max(originalLevels, 1u) - 1), 1u);
+            std::uint32_t levels = 1;
+            while ((std::max(result.Width, result.Height) >> levels) >= smallest) ++levels;
+            return levels;
+        }
+
         fs::path utf8Path(const std::string& text)
         {
             return reinterpret_cast<const char8_t*>(text.c_str());
@@ -166,22 +189,17 @@ namespace upscaler
         if (!m_Textures.empty())
             return;
         blackout::ServiceRef<blackout::TextureCatalog> catalog(m_API, blackout::TextureCatalogService);
-        if (!catalog)
+        blackout::ServiceRef<blackout::TextureUsages> usages(m_API, blackout::TextureUsageService);
+        if (!catalog || !usages)
             return;
         const auto count = catalog->count();
         for (std::uint32_t i = 0; i < count; ++i)
         {
             blackout::CatalogTexture entry{};
-            if (!catalog->get(i, entry) || !entry.PathCount)
+            blackout::TextureUsage usage{};
+            if (!catalog->get(i, entry) || !entry.PathCount || !usages->get(i, usage) || !isPicture(usage.Roles))
                 continue;
-            Texture texture{ i, entry.Key, { entry.Paths, entry.Paths + entry.PathCount } };
-            // the font pages are drawn from Runtime's own fonts
-            if (std::ranges::all_of(texture.Paths, [](const std::string& path)
-            {
-                return path.starts_with("language/");
-            }))
-                continue;
-            m_Textures.push_back(std::move(texture));
+            m_Textures.push_back({ i, entry.Key, usage.Levels, (usage.Roles & blackout::TextureRole::ReflectionMask) != 0, { entry.Paths, entry.Paths + entry.PathCount } });
         }
         m_Total = static_cast<std::uint32_t>(m_Textures.size());
     }
@@ -301,7 +319,8 @@ namespace upscaler
         const auto folder = m_Root / options.profile();
         const auto file = folder / utf8Path(texture.Paths.front() + ".dds");
         std::error_code error;
-        const auto hash = pixelHash(original);
+        // the same picture under another treatment is another file
+        const auto hash = pixelHash(original) ^ (std::uint64_t(texture.Levels) << 1 | std::uint64_t(texture.Mask)) * 0x9e3779b97f4a7c15ull;
         if (const auto same = m_Images.find(hash); same != m_Images.end())
             share(same->second, file); // the same picture stored another way
         else
@@ -309,7 +328,10 @@ namespace upscaler
             // what covers a level repeats; the interface and the weapons end at their edges
             const bool repeats = texture.Paths.front().starts_with("levels/") && texture.Paths.front().find("/fpguns/") == std::string::npos;
             Pixels result;
-            if (!engine.upscale(original, repeats, result) || !writeDDS(file, result, options.Compress))
+            if (!engine.upscale(original, repeats, result))
+                return false;
+            restore(result, original, repeats, s_Colour, texture.Mask ? s_Mask : s_AsEnlarged);
+            if (!writeDDS(file, result, levelsFor(result, original, texture.Levels), options.Compress))
                 return false;
             m_Images.emplace(hash, file);
             if (const auto written = fs::file_size(file, error); !error)
