@@ -2,6 +2,10 @@
 
 Hardware ray tracing for BLACK. Settings are under **Options > DISPLAY > GRAPHICS > RAY TRACING**. It needs a graphics card and driver with DirectX Raytracing 1.1 and shader model 6.5; on anything else the rows read UNSUPPORTED and the game draws as before.
 
+## Lightmaps
+
+**Options > DISPLAY > GRAPHICS > LIGHTMAPS** keeps the game's baked lighting and is on by default. Switching it off will replace that lighting with ray traced light, so it needs ray traced global illumination, ambient occlusion and shadows all on. Global illumination and shadows are not made yet: the row reads ON and cannot be changed.
+
 ## Ambient occlusion
 
 Rays from every visible surface into the level darken corners, contact lines and enclosed places. The noisy result of one to three rays is cleaned up by the mod's own spatiotemporal variance guided filter (SVGF, [Schied et al. 2017](https://research.nvidia.com/publication/2017-07_spatiotemporal-variance-guided-filtering-real-time-reconstruction-radiance)), which reuses earlier frames and then smooths along surfaces.

@@ -2,6 +2,7 @@
   "keys": {
     "blackout-rt/ambient_occlusion": "RTAO",
     "blackout-rt/debug_view": "RT DEBUG VIEW",
+    "blackout-rt/lightmaps": "LIGHTMAPS",
     "blackout-rt/occlusion_radius": "RTAO RADIUS",
     "blackout-rt/occlusion_strength": "RTAO STRENGTH",
     "blackout-rt/quality": "RT QUALITY",
@@ -11,6 +12,7 @@
     "de": {
       "blackout-rt/ambient_occlusion": "RTAO",
       "blackout-rt/debug_view": "RT-Debug-Ansicht",
+      "blackout-rt/lightmaps": "Lightmaps",
       "blackout-rt/occlusion_radius": "RTAO-Radius",
       "blackout-rt/occlusion_strength": "RTAO-Stärke",
       "blackout-rt/quality": "RT-Qualität",
@@ -19,6 +21,7 @@
     "es": {
       "blackout-rt/ambient_occlusion": "RTAO",
       "blackout-rt/debug_view": "Vista de depuración RT",
+      "blackout-rt/lightmaps": "Mapas de luz",
       "blackout-rt/occlusion_radius": "Radio RTAO",
       "blackout-rt/occlusion_strength": "Intensidad RTAO",
       "blackout-rt/quality": "Calidad RT",
@@ -27,6 +30,7 @@
     "fr": {
       "blackout-rt/ambient_occlusion": "RTAO",
       "blackout-rt/debug_view": "Vue de débogage RT",
+      "blackout-rt/lightmaps": "Cartes d'éclairage",
       "blackout-rt/occlusion_radius": "Rayon RTAO",
       "blackout-rt/occlusion_strength": "Intensité RTAO",
       "blackout-rt/quality": "Qualité RT",
@@ -35,6 +39,7 @@
     "it": {
       "blackout-rt/ambient_occlusion": "RTAO",
       "blackout-rt/debug_view": "Vista di debug RT",
+      "blackout-rt/lightmaps": "Mappe di luce",
       "blackout-rt/occlusion_radius": "Raggio RTAO",
       "blackout-rt/occlusion_strength": "Intensità RTAO",
       "blackout-rt/quality": "Qualità RT",

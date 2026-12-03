@@ -25,6 +25,7 @@ namespace rt
             Occlusion,
             Strength,
             Radius,
+            Lightmaps,
             Count
         };
 
@@ -54,7 +55,8 @@ namespace rt
             { "rt_quality", s_Qualities, std::size(s_Qualities), 1 },
             { "rt_ambient_occlusion", s_Switch, 2, 1 },
             { "rt_occlusion_strength", s_Strengths, std::size(s_Strengths), 3 },
-            { "rt_occlusion_radius", s_Radii, std::size(s_Radii), 2 }
+            { "rt_occlusion_radius", s_Radii, std::size(s_Radii), 2 },
+            { "rt_lightmaps", s_Switch, 2, 1 }
         };
         const blackout::ModAPI* s_API{};
         const Renderer* s_Renderer{};
@@ -66,11 +68,23 @@ namespace rt
                 preferences->write({ choice.Key, blackout::PreferenceType::Integer, value });
         }
 
+        // Without its lightmaps the level is lit by traced global illumination, occlusion and shadows alone,
+        // so all three have to be on. Global illumination and shadows are not made yet.
+        bool lightmapsReplaceable()
+        {
+            return false;
+        }
+
         void value(int control, int step, char* text, std::size_t size)
         {
             if (control < 0 || control >= Control::Count)
                 return;
             auto& choice = s_Choices[control];
+            if (control == Control::Lightmaps && !lightmapsReplaceable())
+            {
+                std::snprintf(text, size, "%s", choice.Names[1]);
+                return;
+            }
             if (s_Renderer->support() == Support::Unavailable)
             {
                 std::snprintf(text, size, "%s", "UNSUPPORTED");
@@ -89,6 +103,8 @@ namespace rt
 
         bool enabled(int control)
         {
+            if (control == Control::Lightmaps)
+                return lightmapsReplaceable();
             if (s_Renderer->support() == Support::Unavailable)
                 return false;
             return control == Control::Enabled || s_Choices[Control::Enabled].Value;
@@ -127,7 +143,11 @@ namespace rt
         {
             return control == Control::Occlusion ? "menu.shared.ray-tracing.rtao" : nullptr;
         } };
-        static constexpr auto s_Graphics = blackout::GraphicsCategory.options();
+        static constexpr const char* s_GraphicsGroup = blackout::GraphicsCategory.Title;
+        static constexpr blackout::MenuItem s_GraphicsRows[]{
+            { 0, 1, 90, s_GraphicsGroup, "blackout-rt/lightmaps", blackout::ControlKind::Value, Control::Lightmaps, s_Provider }
+        };
+        static constexpr auto s_Graphics = blackout::GraphicsCategory.options(s_GraphicsRows, std::size(s_GraphicsRows));
         static constexpr blackout::OptionBranch s_Branch{ blackout::GraphicsCategory.Screen, "menu.shared.ray-tracing", "blackout-rt/ray_tracing", 100 };
         static constexpr blackout::SettingValues s_Values{ value, reset };
         static constexpr blackout::SettingAvailability s_Availability{ enabled };

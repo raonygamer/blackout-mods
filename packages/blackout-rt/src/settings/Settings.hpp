@@ -4,7 +4,7 @@
 
 namespace rt
 {
-    // The rows under Options > DISPLAY > GRAPHICS > RAY TRACING and the choices they keep.
+    // The LIGHTMAPS row under Options > DISPLAY > GRAPHICS, the rows of its RAY TRACING page, and their choices.
     class Settings
     {
     public:
