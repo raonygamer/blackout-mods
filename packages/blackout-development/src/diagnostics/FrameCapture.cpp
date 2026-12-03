@@ -89,7 +89,7 @@ namespace development
         }
         if (const auto* value = std::getenv("BLACK_CAPTURE_FRAME"))
             self.m_Frame = std::strtoull(value, nullptr, 10);
-        static constexpr blackout::RenderTrace trace{
+        static constexpr blackout::RenderTrace s_Trace{
             [](std::uint64_t frame, bool requested)
         {
             return s_Instance.begin(frame, requested);
@@ -135,7 +135,7 @@ namespace development
             ThreadReport::write(api);
             return true;
         } };
-        return api.publishService(blackout::RenderTraceService, &trace) &&
+        return api.publishService(blackout::RenderTraceService, &s_Trace) &&
                api.publishService("input.keyboard.shortcut.blackout-development", &s_Shortcut);
     }
 }
