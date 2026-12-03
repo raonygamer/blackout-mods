@@ -1,5 +1,6 @@
 #include "render/Renderer.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -206,6 +207,91 @@ namespace
         return p.R > p.B + 50 && p.G > p.B + 40;
     }
 
+    // the mean and spread of the red channel over a block
+    std::pair<double, double> block(const std::vector<Pixel>& pixels, UINT left, UINT top, UINT size)
+    {
+        double sum = 0, squares = 0;
+        for (UINT y = top; y < top + size; ++y)
+            for (UINT x = left; x < left + size; ++x)
+            {
+                const double value = at(pixels, x, y).R;
+                sum += value;
+                squares += value * value;
+            }
+        const double mean = sum / (size * size);
+        return { mean, std::sqrt(std::max(0.0, squares / (size * size) - mean * mean)) };
+    }
+
+    // A wall 10 ahead facing the camera, which is also what the depth shows, and a fin standing 1.5 out from
+    // it along the middle, seen edge on: the wall beside the fin is occluded, far from it open.
+    void occlusion(Host& host, UINT samples, rt::Quality quality)
+    {
+        rt::Renderer renderer;
+        rt::RenderOptions options{ true };
+        options.Occlusion = true;
+        options.Quality = quality;
+        const auto wall = quad(70, 130, -10, 50, -290);
+        auto fin = std::make_shared<rt::UnitMesh>(*wall);
+        const float positions[]{ 100, -10, -290, 100, -10, -291.5f, 100, 50, -291.5f, 100, 50, -290 };
+        fin->Positions.insert(fin->Positions.end(), std::begin(positions), std::end(positions));
+        for (const std::uint32_t index : { 0u, 1u, 2u, 0u, 2u, 3u })
+            fin->Indices.push_back(4 + index);
+
+        auto eye = camera(100, 20, -300);
+        const auto settle = [&](const rt::UnitMeshes& meshes, int frames)
+        {
+            std::vector<Pixel> image;
+            for (int i = 0; i < frames; ++i)
+                image = host.render(samples, 10, renderer, meshes, options, eye);
+            return image;
+        };
+        const auto flat = settle({ wall }, 12);
+        check(std::abs(block(flat, 8, 56, 16).first - 128) <= 3 && std::abs(block(flat, 56, 56, 16).first - 128) <= 3, "occlusion: an open wall does not shadow itself");
+
+        // The expected values integrate the fin's share of the cosine weighted hemisphere at those pixels. The
+        // filter softens the peak close to the fin, more so at the lower qualities.
+        const auto image = settle({ fin }, 24);
+        const auto close = block(image, 65, 48, 2), beside = block(image, 68, 48, 3), away = block(image, 112, 56, 12);
+        std::printf("quality %u, %u samples: close %.1f (expected 81), beside %.1f (expected 108), away %.1f, spread %.2f\n", static_cast<unsigned>(quality), samples, close.first, beside.first, away.first, away.second);
+        check(close.first > 75 && close.first < 102, "occlusion: close beside the fin");
+        check(std::abs(beside.first - 108) < 8, "occlusion: further beside the fin");
+        check(std::abs(away.first - 128) <= 3, "occlusion: the wall away from it keeps its colour");
+        check(away.second < 4, "occlusion: the open wall is free of noise");
+        check(std::abs(block(image, 61, 48, 2).first - close.first) < 10, "occlusion: both sides of the fin are alike");
+
+        // down a column the geometry is the same, so what differs is noise the filter left
+        double sum = 0, squares = 0;
+        for (UINT y = 16; y < 112; ++y)
+        {
+            sum += at(image, 66, y).R;
+            squares += double(at(image, 66, y).R) * at(image, 66, y).R;
+        }
+        check(std::sqrt(std::max(0.0, squares / 96 - sum / 96 * (sum / 96))) < 3, "occlusion: occluded surfaces are free of noise");
+
+        // sideways movement: the occlusion stays with the wall, now left of the middle
+        for (int i = 1; i <= 8; ++i)
+        {
+            eye = camera(100 + i * 0.05f, 20, -300);
+            host.render(samples, 10, renderer, { fin }, options, eye);
+        }
+        const auto moved = host.render(samples, 10, renderer, { fin }, options, eye);
+        const auto followed = block(moved, 60, 48, 2).first, left = block(moved, 66, 48, 2).first;
+        std::printf("moved: beside %.1f, where it was %.1f, spread %.2f\n", followed, left, block(moved, 112, 56, 12).second);
+        check(followed < 100 && left > followed + 8, "occlusion: it follows the camera");
+        check(block(moved, 112, 56, 12).second < 5, "occlusion: moving stays free of noise");
+
+        check(untouched(at(host.render(samples, 0, renderer, { fin }, options, eye), 20, 64)), "occlusion: sky is left alone");
+        options.Debug = rt::DebugView::Mode::Occlusion;
+        check(at(settle({ fin }, 8), 112, 64).R > 240, "occlusion view: open surfaces are white");
+        options.Debug = rt::DebugView::Mode::Off;
+        options.Strength = 0.25f;
+        eye = camera(100, 20, -300);
+        check(block(settle({ fin }, 16), 65, 48, 2).first > close.first + 12, "occlusion: less strength darkens less");
+        options.Occlusion = false;
+        check(untouched(at(host.render(samples, 10, renderer, { fin }, options, eye), 65, 49)), "occlusion: turned off, nothing is drawn");
+        std::printf("occlusion passed with %u samples at quality %u\n", samples, static_cast<unsigned>(quality));
+    }
+
     void run(Host& host, UINT samples)
     {
         rt::Renderer renderer;
@@ -257,5 +343,9 @@ int main()
     Host host;
     run(host, 1);
     run(host, 4);
+    using enum rt::Quality;
+    for (const auto quality : { Low, Medium, High, Ultra })
+        occlusion(host, 1, quality);
+    occlusion(host, 4, Medium);
     return 0;
 }

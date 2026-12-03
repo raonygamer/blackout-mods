@@ -13,6 +13,7 @@ namespace rt
             Off,
             Geometry,
             Alignment,
+            Occlusion, // the ambient occlusion alone, drawn by that effect
             Count
         };
 

@@ -2,16 +2,35 @@
 
 Hardware ray tracing for BLACK. Settings are under **Options > DISPLAY > GRAPHICS > RAY TRACING**. It needs a graphics card and driver with DirectX Raytracing 1.1 and shader model 6.5; on anything else the rows read UNSUPPORTED and the game draws as before.
 
-## What it does so far
+## Ambient occlusion
 
-The mod follows the level units the game streams, builds a ray tracing scene from their static geometry and can show it over the game:
+Rays from every visible surface into the level darken corners, contact lines and enclosed places. The noisy result of one to three rays is cleaned up by the mod's own spatiotemporal variance guided filter (SVGF, [Schied et al. 2017](https://research.nvidia.com/publication/2017-07_spatiotemporal-variance-guided-filtering-real-time-reconstruction-radiance)), which reuses earlier frames and then smooths along surfaces.
+
+| Setting | Meaning |
+| --- | --- |
+| RAY TRACING | Turns the mod's effects on. Off by default |
+| QUALITY | LOW: half resolution, 1 ray. MEDIUM (default): half resolution, 2 rays. HIGH: full resolution, 1 ray. ULTRA: full resolution, 3 rays and the widest filter |
+| AMBIENT OCCLUSION | The effect itself |
+| OCCLUSION STRENGTH | How much of the traced occlusion darkens the picture |
+| OCCLUSION RADIUS | How far, in metres, a surface can occlude another |
+
+Occlusion is multiplied into the picture after the world is drawn and before the weapon, effects and interface. It fades out between 60 and 120 metres.
+
+Limits:
+
+- Only the level's static geometry occludes. Characters, moving objects, instanced scenery and blended or cut out surfaces receive occlusion but cast none.
+- Moving objects have no motion vectors yet, so their occlusion can lag or turn noisy while they move.
+- The filter softens the sharpest occlusion, more so at LOW and MEDIUM.
+
+## Debug views
+
+The mod follows the level units the game streams and builds a ray tracing scene from their static geometry.
 
 | Debug view | Shows |
 | --- | --- |
 | GEOMETRY | The traced scene alone, shaded by surface direction and tinted by streaming slot |
 | ALIGNMENT | The traced scene compared with the game's depth: green they agree, blue missing from the traced scene, yellow the game draws something nearer (characters, props), red the traced scene is nearer |
-
-Blended and cut out surfaces, instanced scenery, moving objects and characters are not in the traced scene. No lighting effect is applied yet.
+| OCCLUSION | The filtered ambient occlusion alone |
 
 ## Building
 

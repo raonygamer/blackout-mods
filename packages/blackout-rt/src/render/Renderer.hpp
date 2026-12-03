@@ -1,6 +1,8 @@
 #pragma once
 #include "AccelerationStructures.hpp"
 #include "DebugView.hpp"
+#include "RenderOptions.hpp"
+#include "effects/AmbientOcclusion.hpp"
 #include <atomic>
 
 namespace rt
@@ -10,12 +12,6 @@ namespace rt
         Unknown, // no frame has been seen
         Available,
         Unavailable
-    };
-
-    struct RenderOptions
-    {
-        bool Enabled{};
-        DebugView::Mode Debug{};
     };
 
     // Records a scene pass. Everything but support runs on the render thread.
@@ -36,5 +32,6 @@ namespace rt
         ComPtr<ID3D12Device5> m_Device;
         AccelerationStructures m_Scene;
         DebugView m_Debug;
+        AmbientOcclusion m_Occlusion;
     };
 }

@@ -1,23 +1,43 @@
 {
   "keys": {
+    "blackout-rt/ambient_occlusion": "AMBIENT OCCLUSION",
     "blackout-rt/debug_view": "DEBUG VIEW",
+    "blackout-rt/occlusion_radius": "OCCLUSION RADIUS",
+    "blackout-rt/occlusion_strength": "OCCLUSION STRENGTH",
+    "blackout-rt/quality": "QUALITY",
     "blackout-rt/ray_tracing": "RAY TRACING"
   },
   "translations": {
     "de": {
+      "blackout-rt/ambient_occlusion": "Umgebungsverdeckung",
       "blackout-rt/debug_view": "Debug-Ansicht",
+      "blackout-rt/occlusion_radius": "Verdeckungsradius",
+      "blackout-rt/occlusion_strength": "Verdeckungsstärke",
+      "blackout-rt/quality": "Qualität",
       "blackout-rt/ray_tracing": "Raytracing"
     },
     "es": {
+      "blackout-rt/ambient_occlusion": "Oclusión ambiental",
       "blackout-rt/debug_view": "Vista de depuración",
+      "blackout-rt/occlusion_radius": "Radio de oclusión",
+      "blackout-rt/occlusion_strength": "Intensidad de oclusión",
+      "blackout-rt/quality": "Calidad",
       "blackout-rt/ray_tracing": "Trazado de rayos"
     },
     "fr": {
+      "blackout-rt/ambient_occlusion": "Occlusion ambiante",
       "blackout-rt/debug_view": "Vue de débogage",
+      "blackout-rt/occlusion_radius": "Rayon d'occlusion",
+      "blackout-rt/occlusion_strength": "Intensité d'occlusion",
+      "blackout-rt/quality": "Qualité",
       "blackout-rt/ray_tracing": "Lancer de rayons"
     },
     "it": {
+      "blackout-rt/ambient_occlusion": "Occlusione ambientale",
       "blackout-rt/debug_view": "Vista di debug",
+      "blackout-rt/occlusion_radius": "Raggio occlusione",
+      "blackout-rt/occlusion_strength": "Intensità occlusione",
+      "blackout-rt/quality": "Qualità",
       "blackout-rt/ray_tracing": "Ray tracing"
     }
   }

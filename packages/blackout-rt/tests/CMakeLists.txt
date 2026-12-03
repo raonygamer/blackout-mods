@@ -9,12 +9,15 @@ set(source "${CMAKE_CURRENT_SOURCE_DIR}/../src")
 add_executable(rt_test RenderTest.cpp
     "${source}/render/AccelerationStructures.cpp"
     "${source}/render/DebugView.cpp"
+    "${source}/render/EffectPasses.cpp"
     "${source}/render/Renderer.cpp"
     "${source}/render/Resources.cpp"
-    "${source}/render/ViewConstants.cpp")
+    "${source}/render/SurfaceHistory.cpp"
+    "${source}/render/Texture.cpp"
+    "${source}/render/ViewConstants.cpp"
+    "${source}/render/denoise/SVGF.cpp"
+    "${source}/render/effects/AmbientOcclusion.cpp")
 target_include_directories(rt_test PRIVATE "${source}" "${BLACKOUT_RUNTIME_SOURCE}/include")
 target_compile_definitions(rt_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(rt_test PRIVATE d3d12 dxgi dxguid)
-rt_add_shader(rt_test DebugView.hlsl vertex vs_6_5 DebugViewVertex)
-rt_add_shader(rt_test DebugView.hlsl pixel ps_6_5 DebugViewPixel)
-rt_add_shader(rt_test DebugView.hlsl pixelMultisampled ps_6_5 DebugViewPixelMultisampled)
+rt_add_shaders(rt_test)

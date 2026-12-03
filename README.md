@@ -12,7 +12,7 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 | Subtitles | Dialogue, radio and enemy speech with timed word highlighting |
 | Enhanced FMVs | 17 high-resolution replacement movies |
 | Texture Upscaler | Real-ESRGAN texture upscaling on your graphics card, from a button in the game |
-| Ray Tracing | Hardware ray tracing, in development: level geometry in the traced scene with debug views |
+| Ray Tracing | Hardware ray tracing, in development: ambient occlusion of the level with its own denoiser, and debug views |
 
 Each module is an ordinary directory under `packages/`. The checkout pins the public SDK and packaging tools in the `packages/blackout-runtime/` submodule. Building optional modules requires CMake 3.25+, Python 3, a C++23 compiler and the Windows x64 SDK. On Linux the cross-build uses LLVM and an xwin SDK with `XWIN_ROOT` set. [Toolchain setup](https://github.com/raonygamer/blackout#building)
 

@@ -10,9 +10,14 @@ blackout_add_package(blackout-rt
     src/Mod.cpp
     src/render/AccelerationStructures.cpp
     src/render/DebugView.cpp
+    src/render/EffectPasses.cpp
     src/render/Renderer.cpp
     src/render/Resources.cpp
+    src/render/SurfaceHistory.cpp
+    src/render/Texture.cpp
     src/render/ViewConstants.cpp
+    src/render/denoise/SVGF.cpp
+    src/render/effects/AmbientOcclusion.cpp
     src/scene/LevelScene.cpp
     src/scene/UnitMesh.cpp
     src/settings/Settings.cpp
@@ -20,6 +25,4 @@ blackout_add_package(blackout-rt
 )
 target_include_directories(blackout-rt-module PRIVATE src)
 target_link_libraries(blackout-rt-module PRIVATE d3d12 dxguid)
-rt_add_shader(blackout-rt-module DebugView.hlsl vertex vs_6_5 DebugViewVertex)
-rt_add_shader(blackout-rt-module DebugView.hlsl pixel ps_6_5 DebugViewPixel)
-rt_add_shader(blackout-rt-module DebugView.hlsl pixelMultisampled ps_6_5 DebugViewPixelMultisampled)
+rt_add_shaders(blackout-rt-module)
