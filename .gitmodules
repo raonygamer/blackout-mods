@@ -1,3 +1,6 @@
 [submodule "packages/blackout-runtime"]
 	path = packages/blackout-runtime
 	url = ../blackout-runtime.git
+[submodule "packages/blackout-texture-upscaler/third_party/Real-ESRGAN-ncnn-vulkan"]
+	path = packages/blackout-texture-upscaler/third_party/Real-ESRGAN-ncnn-vulkan
+	url = https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan

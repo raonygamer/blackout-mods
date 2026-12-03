@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "api_version": 2,
-  "id": "blackout-textureupscaler",
+  "id": "blackout-texture-upscaler",
   "uuid": "e0691c8d-f1ac-4e9e-8a48-f2c1ed18e960",
   "name": "Texture Upscaler",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "rydev",
-  "description": "Texture upscaling for BLACK. In development: its page under Options > MOD SETTINGS has no settings yet.",
+  "description": "Upscales BLACK's textures with Real-ESRGAN on your graphics card, from a button under Options > MOD SETTINGS, and draws them as they are made.",
   "dependencies": [
     {
       "id": "blackout-runtime",
-      "version": "^2.19.0"
+      "version": "^2.20.0"
     }
   ],
   "default_enabled": true,
