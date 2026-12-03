@@ -25,9 +25,9 @@ namespace development
         if (!dir)
             return false;
         self.m_Directory = &*dir;
-        self.m_Panels = api.acquireService(blackout::HUDPanelsService);
+        self.m_Panels = { api, blackout::HUDPanelsService };
         static constexpr blackout::HUDLayer s_Layer{ visible, draw };
-        if (self.m_Panels.Interface && api.publishService("hud.layer.blackout-development", &s_Layer))
+        if (self.m_Panels && api.publishService("hud.layer.blackout-development", &s_Layer))
             return true;
         release();
         return false;
@@ -35,10 +35,7 @@ namespace development
 
     void ToolPanel::release()
     {
-        auto& self = s_Instance;
-        if (self.m_Panels.Token)
-            self.m_API->releaseService(self.m_Panels);
-        self.m_Panels = {};
+        s_Instance.m_Panels.reset();
     }
 
     bool ToolPanel::visible()
@@ -54,7 +51,7 @@ namespace development
         auto& self = s_Instance;
         if (!FreeCamera::panelOpen())
         {
-            static_cast<const blackout::HUDPanels*>(self.m_Panels.Interface)->notice(canvas, "F6: return to player   |   F7: debug menu", s_FlightHelp);
+            self.m_Panels->notice(canvas, "F6: return to player   |   F7: debug menu", s_FlightHelp);
             return;
         }
         PickupCatalog::visit(static_cast<unsigned>(self.m_Kind), const_cast<blackout::HUDCanvas*>(&canvas), [](void* context, const blackout::PickupView& view)
@@ -97,7 +94,7 @@ namespace development
         if (*feedback || !m_Areas.status(status, sizeof(status)))
             std::snprintf(status, sizeof(status), "%zu pickups available in this level. %s", pickups.Count, feedback);
         const blackout::PanelView view{ "Debug tools (F7)", m_Rows.data(), m_Rows.size(), ready ? status : "Controls become available during gameplay." };
-        const auto result = static_cast<const blackout::HUDPanels*>(m_Panels.Interface)->draw(canvas, view, m_State);
+        const auto result = m_Panels->draw(canvas, view, m_State);
         using enum blackout::PanelEvent;
         if (result.Event == None)
             return;

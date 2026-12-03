@@ -1,5 +1,7 @@
 #pragma once
 #include <blackout/ModAPI.hpp>
+#include <blackout/OptionScreen.hpp>
+#include <blackout/ServiceRef.hpp>
 
 namespace gameplay
 {
@@ -21,7 +23,7 @@ namespace gameplay
         void readPreference(const char* directory);
         bool savePreference(bool enabled) const;
         const blackout::ModAPI* m_API{};
-        blackout::ServiceLease m_UI{};
+        blackout::ServiceRef<blackout::NativeOptions> m_UI;
         bool m_Rifle = true;
         blackout::GuestFunction m_StartMission{};
         blackout::GuestFunction m_LoadWeapon{};

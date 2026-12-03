@@ -12,7 +12,7 @@
 
 BLACKOUT_EXPORT bool BlackoutLoad(const blackout::ModAPI* api, const char* directory)
 {
-    if (!api || api->Version != blackout::APIVersion || api->Size < sizeof(*api))
+    if (!blackout::compatible(api))
         return false;
 #ifdef BLACK_ENABLE_DEBUG_TOOLS
     if (!development::MissionAreas::initialize(*api) || !development::MissionSelection::initialize(*api) || !development::TestMission::initialize(*api) || !development::WeaponStream::initialize(*api))

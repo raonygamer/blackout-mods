@@ -21,7 +21,7 @@ namespace gameplay
         if (*returnAddress == MissionSelection::AfterDifficultySelection && game &&
             MissionSelection::available(*game))
         {
-            if (static_cast<const blackout::NativeOptions*>(m_UI.Interface)->open("gameplay.blackops.screen.1", Continue))
+            if (m_UI->open("gameplay.blackops.screen.1", Continue))
             {
                 cpu.esp += sizeof(std::uint32_t);
                 return;
@@ -89,8 +89,8 @@ namespace gameplay
             return false;
         auto& self = s_Instance;
         self.m_API = &api;
-        self.m_UI = api.acquireService(blackout::NativeOptionsService);
-        if (!self.m_UI.Interface)
+        self.m_UI = { api, blackout::NativeOptionsService };
+        if (!self.m_UI)
             return false;
         self.readPreference(directory);
         static constexpr blackout::OptionScreen s_Menu{
@@ -130,9 +130,6 @@ namespace gameplay
 
     void BlackOps::release()
     {
-        if (s_Instance.m_UI.Token)
-            s_Instance.m_API->releaseService(s_Instance.m_UI);
-        s_Instance.m_UI = {};
+        s_Instance.m_UI.reset();
     }
-
 }

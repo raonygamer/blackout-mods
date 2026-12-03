@@ -14,6 +14,10 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 
 Each module is an ordinary directory under `packages/`. The checkout pins the public SDK and packaging tools in the `packages/blackout-runtime/` submodule. Building optional modules requires CMake 3.25+, Python 3, a C++23 compiler and the Windows x64 SDK. On Linux the cross-build uses LLVM and an xwin SDK with `XWIN_ROOT` set. [Toolchain setup](https://github.com/raonygamer/blackout#building)
 
+## Write your own
+
+Run `python packages/blackout-runtime/tools/new_mod.py my-mod` for a new project with a saved options page, or start from the [guide](https://github.com/raonygamer/blackout/blob/main/docs/native-mods.md#your-first-mod). Enhanced FMVs is the smallest module here and Gameplay the smallest one that changes the game.
+
 ## Build
 
 ```sh

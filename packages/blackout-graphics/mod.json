@@ -4,7 +4,7 @@
   "id": "blackout-graphics",
   "uuid": "247c81b3-c7ef-488e-9c91-3a3220e5ac14",
   "name": "Graphics",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "author": "rydev",
   "description": "Anti-aliasing, texture filtering, draw distance and reload blur.",
   "dependencies": [

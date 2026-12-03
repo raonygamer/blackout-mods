@@ -2,6 +2,8 @@
 #include "ActionList.hpp"
 #include "AreaPanel.hpp"
 #include <blackout/DevelopmentTools.hpp>
+#include <blackout/HUDPanels.hpp>
+#include <blackout/ServiceRef.hpp>
 
 namespace development
 {
@@ -14,7 +16,7 @@ namespace development
     private:
         static ToolPanel s_Instance;
         const blackout::ModAPI* m_API{};
-        blackout::ServiceLease m_Panels{};
+        blackout::ServiceRef<blackout::HUDPanels> m_Panels;
         const blackout::ServiceDirectory* m_Directory{};
         blackout::PanelState m_State{};
         ActionList m_Actions;

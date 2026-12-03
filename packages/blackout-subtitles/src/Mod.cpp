@@ -5,7 +5,7 @@
 
 BLACKOUT_EXPORT bool BlackoutLoad(const blackout::ModAPI* api, const char* directory)
 {
-    if (!api || api->Size < sizeof(*api) || api->Version != blackout::APIVersion)
+    if (!blackout::compatible(api))
         return false;
     return blackout::LocalizationAssets::publish(*api, "assets/translations/menu.json") &&
            subtitles::Settings::publish(*api) && subtitles::SubtitlePlayback::instance().publish(*api, directory) &&

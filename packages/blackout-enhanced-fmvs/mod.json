@@ -4,7 +4,7 @@
   "id": "blackout-enhanced-fmvs",
   "uuid": "b367c3ac-f577-4674-9d94-a9b054bd8b85",
   "name": "Enhanced FMVs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "rydev",
   "description": "Replaces the original movies with the enhanced 60 FPS collection.",
   "dependencies": [
