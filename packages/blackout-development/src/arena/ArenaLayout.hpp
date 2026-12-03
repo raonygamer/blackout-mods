@@ -17,11 +17,23 @@ namespace development
         std::uint32_t Compressed;
     };
 
+    // The leaf form every query reads; one of them skips the plain float form. A vertex is three 16-bit steps
+    // from the leaf's cell.
     struct CollisionLeaf
     {
-        std::uint32_t Polygons, Vertices, Reserved;
-        std::uint8_t Stride, Count;
-        std::uint16_t Padding;
+        static constexpr float Cell = 500.f, Step = 1000.f / 65536.f; // metres
+        std::uint32_t Polygons, Vertices;
+        std::uint16_t Reserved;
+        std::array<std::int8_t, 3> Origin;
+        std::uint8_t Stride, Count, Unused;
+    };
+
+    // Vertex indices, 0xFF in the fourth for a triangle, then what the surface is. Every hit reports the latter.
+    struct CollisionPolygon
+    {
+        static constexpr std::uint32_t PassedByShots = 0x10000000;
+        std::array<std::uint8_t, 4> Vertices;
+        std::uint32_t Surface;
     };
 
     struct CollisionData
@@ -76,7 +88,7 @@ namespace development
     };
 
     static_assert(sizeof(CollisionTree) == 0x30 && offsetof(CollisionTree, RootType) == 0x28 && offsetof(CollisionTree, Compressed) == 0x2C);
-    static_assert(sizeof(CollisionLeaf) == 0x10 && offsetof(CollisionLeaf, Stride) == 0x0C);
+    static_assert(sizeof(CollisionLeaf) == 0x10 && offsetof(CollisionLeaf, Origin) == 0x0A && offsetof(CollisionLeaf, Stride) == 0x0D && sizeof(CollisionPolygon) == 8);
     static_assert(offsetof(CollisionData, Tree) == 0x08 && offsetof(LevelMesh, Collision) == 0x0C && offsetof(LevelMesh, Active) == 0x38);
     static_assert(sizeof(DrawBatch) == 0x24 && offsetof(DrawBatch, Records) == 0x0C && offsetof(DrawBatch, Stride) == 0x14);
     static_assert(sizeof(DrawRecord) == 0x30 && offsetof(DrawRecord, Primitive) == 0x20 && offsetof(DrawRecord, Indices) == 0x28);

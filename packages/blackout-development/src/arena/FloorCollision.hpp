@@ -16,9 +16,9 @@ namespace development
         {
             CollisionTree Tree;
             CollisionLeaf Leaf;
-            std::array<std::array<float, 3>, 4> Vertices;
             // the second faces down, so the floor stops anything from either side
-            std::array<std::array<std::uint8_t, 4>, 2> Polygons;
+            std::array<CollisionPolygon, 2> Polygons;
+            std::array<std::array<std::uint16_t, 3>, 4> Vertices;
         };
 
         struct Replaced
@@ -26,6 +26,7 @@ namespace development
             std::uint32_t Data{}, Tree{};
         };
 
+        static std::uint32_t surfaceOf(std::uint32_t tree);
         blackout::GPointer<Floor> m_Floor;
         std::array<Replaced, LevelMesh::Count> m_Replaced{};
     };
