@@ -16,7 +16,7 @@ Each module is an ordinary directory under `packages/`. The checkout pins the pu
 
 ## Write your own
 
-Run `python packages/blackout-runtime/tools/new_mod.py my-mod` for a new project with a saved options page, or start from the [guide](https://github.com/raonygamer/blackout/blob/main/docs/native-mods.md#your-first-mod). Enhanced FMVs is the smallest module here and Gameplay the smallest one that changes the game.
+Run `python packages/blackout-runtime/tools/new_mod.py my-mod` for a new project with a saved options page, or start from the [guide](https://github.com/raonygamer/blackout/tree/main/docs/modding/getting-started.md). Enhanced FMVs is the smallest module here and Gameplay the smallest one that changes the game.
 
 ## Build
 
