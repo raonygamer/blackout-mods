@@ -11,6 +11,7 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 | Development | Free camera, tabbed developer menu, AI spawning and control, chessboard arena and mission tools |
 | Subtitles | Dialogue, radio and enemy speech with timed word highlighting |
 | Enhanced FMVs | 17 high-resolution replacement movies |
+| Upscalers | AMD FSR 2, 3 and 4 upscaling and anti-aliasing, set under DISPLAY > MONITOR |
 | Texture Upscaler | Real-ESRGAN texture upscaling on your graphics card, from a button in the game |
 | Ray Tracing | Hardware ray tracing, in development: ambient occlusion of the level with its own denoiser, and debug views |
 
