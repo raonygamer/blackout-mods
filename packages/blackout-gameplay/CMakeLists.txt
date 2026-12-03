@@ -7,6 +7,7 @@ endif()
 
 blackout_add_package(blackout-gameplay
     src/Mod.cpp
+    src/ballistics/RealisticRounds.cpp
     src/blackops/BlackOps.cpp
     FILES LICENSE
 )
