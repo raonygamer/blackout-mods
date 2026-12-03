@@ -18,7 +18,7 @@ The AI and player tools need the US executable. Characters can only be spawned f
 
 ### Chessboard arena
 
-**World → Restart mission as an empty arena** reloads the current mission with its level textures repainted as a chessboard and its character spawns blocked, then you spawn what you want to test. The arena uses the mission's geometry, collision and navigation: it is not a flat board. Characters placed by something other than the spawn command still appear; remove them from the Enemies tab. Mission scripts that wait for blocked characters may not progress.
+**World → Restart mission as an empty arena** reloads the current mission with its level textures repainted as a chessboard and its character spawns blocked, then you spawn what you want to test. This arena keeps the mission's geometry, collision and navigation. Characters placed by something other than the spawn command still appear; remove them from the Enemies tab. Mission scripts that wait for blocked characters may not progress.
 
 ### Frame capture
 
@@ -54,6 +54,11 @@ if (areas)
 ```
 
 Include `<blackout/DevelopmentAreas.hpp>` and `<blackout/ServiceRef.hpp>`. Use the snapshot's availability flags for unload, teleport and travel in the same way. A stale revision or a pending request makes the operation return false.
+
+### Flat empty map (experimental)
+
+**World → Flat empty map** stops drawing the level, replaces its collision with one 400 m floor at your feet and draws that floor with a level material, so it shows the chessboard. It also blocks the level's spawns and removes the enemies present; spawn your own from the Spawn tab. Props, characters, particles and the sky are still drawn and props still collide. The AI still finds its way by the original map, so it may steer around walls that are gone. Turning it off restores the level. It was built from reading the game's code and has not been checked on screen: if the floor is missing, wrong or the game stops, the log lines starting with `flat arena:` tell how far it got.
+
 
 ## Building the package
 

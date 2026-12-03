@@ -1,4 +1,5 @@
 #include "arena/ChessboardSkin.hpp"
+#include "arena/FlatArena.hpp"
 #include "assets/WeaponStream.hpp"
 #include "debug/FreeCamera.hpp"
 #include "debug/PickupCatalog.hpp"
@@ -24,6 +25,8 @@ BLACKOUT_EXPORT bool BlackoutLoad(const blackout::ModAPI* api, const char* direc
         return false;
     if (!development::PlayerTools::initialize(*api) || !development::EnemyDirector::initialize(*api))
         return false;
+    if (!development::FlatArena::initialize(*api))
+        api->log("The flat arena is unavailable");
     // a Runtime without a texture service only loses the chessboard
     if (!development::ChessboardSkin::initialize(*api))
         api->log("Chessboard textures are unavailable");
@@ -51,6 +54,7 @@ BLACKOUT_EXPORT void BlackoutEvent(const blackout::EventInfo* event)
         development::MissionSelection::update(event->Gameplay);
         development::PlayerTools::update(event->Gameplay);
         development::EnemyDirector::update(event->Gameplay);
+        development::FlatArena::update(event->Gameplay);
         if (!event->Gameplay)
             development::TestMission::update();
     }
@@ -62,6 +66,7 @@ BLACKOUT_EXPORT void BlackoutEvent(const blackout::EventInfo* event)
         development::MissionAreas::clear();
         development::PlayerTools::clear();
         development::EnemyDirector::clear();
+        development::FlatArena::clear();
     }
 }
 #endif

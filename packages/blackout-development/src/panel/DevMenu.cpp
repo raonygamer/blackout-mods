@@ -1,5 +1,6 @@
 #include "DevMenu.hpp"
 #include "arena/ChessboardSkin.hpp"
+#include "arena/FlatArena.hpp"
 #include "debug/FreeCamera.hpp"
 #include "debug/PickupCatalog.hpp"
 #include "mission/MissionSelection.hpp"
@@ -146,6 +147,16 @@ namespace development
     void DevMenu::world(bool ready)
     {
         m_Sheet.header("CHESSBOARD ARENA");
+        m_Sheet.toggle("Flat empty map (experimental)", "Hides the level and its collision and puts a chessboard floor at your feet. Props and sky stay.", FlatArena::enabled(), ready && FlatArena::available(), [](bool enabled)
+        {
+            if (enabled)
+            {
+                ChessboardSkin::setEnabled(true);
+                EnemyDirector::blockSpawns(true);
+                EnemyDirector::removeAll();
+            }
+            FlatArena::setEnabled(enabled);
+        });
         static constexpr const char* s_SkinHelp = "Repaints level textures as a chessboard. The first time reads the disc.";
         m_Sheet.toggle("Chessboard textures", s_SkinHelp, ChessboardSkin::enabled(), ChessboardSkin::available(), ChessboardSkin::setEnabled);
         m_Sheet.button("Restart mission as an empty arena", "Reloads this mission with chessboard textures and its characters blocked. Unsaved progress is lost.", ready && EnemyDirector::available() && MissionSelection::available(), []
@@ -154,8 +165,9 @@ namespace development
             EnemyDirector::blockSpawns(true);
             return MissionSelection::restart();
         });
-        m_Sheet.button("Leave arena mode", "Restores textures and lets the level spawn again. Reload to get its characters back.", ChessboardSkin::enabled() || EnemyDirector::blockingSpawns(), []
+        m_Sheet.button("Leave arena mode", "Restores textures and lets the level spawn again. Reload to get its characters back.", ChessboardSkin::enabled() || EnemyDirector::blockingSpawns() || FlatArena::enabled(), []
         {
+            FlatArena::setEnabled(false);
             ChessboardSkin::setEnabled(false);
             EnemyDirector::blockSpawns(false);
             return false;
