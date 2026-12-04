@@ -42,7 +42,7 @@ namespace rt
 
         std::array<Unit, retail::UnitSlot::Count> m_Units;
         ComPtr<ID3D12Resource> m_Top;
-        ComPtr<ID3D12Resource> m_Lent;   // the structure over a preview's geometry
+        ComPtr<ID3D12Resource> m_Lent;  // the structure over a preview's geometry
         std::uint64_t m_LentRevision{}; // of that geometry
     };
 }
