@@ -1,26 +1,31 @@
 {
   "keys": {
+    "blackout-upscalers/frame-generation": "FRAME GEN.",
     "blackout-upscalers/quality": "QUALITY",
     "blackout-upscalers/sharpness": "SHARPNESS",
     "blackout-upscalers/upscaler": "UPSCALER"
   },
   "translations": {
     "de": {
+      "blackout-upscalers/frame-generation": "Zwischenbilder",
       "blackout-upscalers/quality": "Qualität",
       "blackout-upscalers/sharpness": "Schärfe",
       "blackout-upscalers/upscaler": "Upscaler"
     },
     "es": {
+      "blackout-upscalers/frame-generation": "Gen. de imágenes",
       "blackout-upscalers/quality": "Calidad",
       "blackout-upscalers/sharpness": "Nitidez",
       "blackout-upscalers/upscaler": "Escalador"
     },
     "fr": {
+      "blackout-upscalers/frame-generation": "Gén. d'images",
       "blackout-upscalers/quality": "Qualité",
       "blackout-upscalers/sharpness": "Netteté",
       "blackout-upscalers/upscaler": "Mise à l'échelle"
     },
     "it": {
+      "blackout-upscalers/frame-generation": "Gen. immagini",
       "blackout-upscalers/quality": "Qualità",
       "blackout-upscalers/sharpness": "Nitidezza",
       "blackout-upscalers/upscaler": "Upscaler"

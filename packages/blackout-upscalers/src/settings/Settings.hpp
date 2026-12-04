@@ -7,13 +7,16 @@
 
 namespace upscalers
 {
-    // The UPSCALER row under Options > DISPLAY > MONITOR, the rows of the page it opens, and their choices.
+    // The UPSCALER and FRAME GEN. rows under Options > DISPLAY > MONITOR, the rows of the page UPSCALER opens, and
+    // their choices.
     class Settings
     {
     public:
-        bool publish(const blackout::ModAPI& api, bool supported);
+        bool publish(const blackout::ModAPI& api, bool supported, bool generation);
         // an upscaler is chosen
         bool active() const;
+        // frame generation is on, over an upscaler
+        bool generates() const;
         // render size per output size on each axis, or 0 to follow RENDER SCALE
         float renderRatio() const;
         float sharpness() const;
@@ -35,6 +38,7 @@ namespace upscalers
             Upscaler,
             Quality,
             Sharpness,
+            Generation,
             Count
         };
 
@@ -45,10 +49,10 @@ namespace upscalers
         // whether the library offers the upscaler a value of UPSCALER stands for; true until it has told
         bool offered(int value) const;
 
-        Choice m_Choices[Control::Count]{ { "upscalers_upscaler", 5, 0 }, { "upscalers_quality", 6, 2 }, { "upscalers_sharpness", 6, 2 } };
+        Choice m_Choices[Control::Count]{ { "upscalers_upscaler", 5, 0 }, { "upscalers_quality", 6, 2 }, { "upscalers_sharpness", 6, 2 }, { "upscalers_frame_generation", 2, 0 } };
         const blackout::ModAPI* m_API{};
         mutable std::mutex m_Mutex;
         std::vector<Version> m_Versions;
-        bool m_Supported{};
+        bool m_Supported{}, m_Generation{};
     };
 }

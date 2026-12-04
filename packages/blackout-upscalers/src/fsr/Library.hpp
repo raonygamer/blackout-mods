@@ -20,11 +20,22 @@ namespace upscalers
     public:
         // from the folder holding the loader and the upscaler libraries
         bool load(const std::filesystem::path& folder);
+
+        // the frame generation library was there too
+        bool generates() const
+        {
+            return m_Generates;
+        }
+
         std::vector<Version> versions(ID3D12Device* device) const;
 
         PfnFfxCreateContext CreateContext{};
         PfnFfxDestroyContext DestroyContext{};
+        PfnFfxConfigure Configure{};
         PfnFfxQuery Query{};
         PfnFfxDispatch Dispatch{};
+
+    private:
+        bool m_Generates{};
     };
 }

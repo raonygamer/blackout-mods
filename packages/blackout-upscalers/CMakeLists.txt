@@ -8,6 +8,7 @@ include(cmake/FidelityFX.cmake)
 
 blackout_add_package(blackout-upscalers
     src/Mod.cpp
+    src/fsr/FrameGeneration.cpp
     src/fsr/Library.cpp
     src/fsr/Upscaling.cpp
     src/settings/Settings.cpp
@@ -16,6 +17,7 @@ blackout_add_package(blackout-upscalers
     ASSETS
         fidelityfx/amd_fidelityfx_loader_dx12.dll
         fidelityfx/amd_fidelityfx_upscaler_dx12.dll
+        fidelityfx/amd_fidelityfx_framegeneration_dx12.dll
         fidelityfx/AMD-FidelityFX-license.md
 )
 target_include_directories(blackout-upscalers-module PRIVATE src)

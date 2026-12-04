@@ -22,11 +22,12 @@ namespace upscalers
         constexpr float s_Ratios[]{ 0.f, 1.f, 1.f / 1.5f, 1.f / 1.7f, 1.f / 2.f, 1.f / 3.f };
         constexpr const char* s_Sharpness[]{ "OFF", "20%", "40%", "60%", "80%", "100%" };
         constexpr float s_SharpnessValues[]{ 0.f, 0.2f, 0.4f, 0.6f, 0.8f, 1.f };
+        constexpr const char* s_Switch[]{ "OFF", "ON" };
         static_assert(std::size(s_Upscalers) == std::size(s_Majors) && std::size(s_Qualities) == std::size(s_Ratios) && std::size(s_Sharpness) == std::size(s_SharpnessValues));
         Settings* s_Settings{};
     }
 
-    bool Settings::publish(const blackout::ModAPI& api, bool supported)
+    bool Settings::publish(const blackout::ModAPI& api, bool supported, bool generation)
     {
         blackout::ServiceRef<blackout::Preferences> preferences(api, blackout::PreferencesService);
         if (!preferences)
@@ -34,6 +35,7 @@ namespace upscalers
         s_Settings = this;
         m_API = &api;
         m_Supported = supported;
+        m_Generation = generation;
         for (auto& choice : m_Choices)
         {
             blackout::Preference saved[]{ { choice.Key, blackout::PreferenceType::Integer, choice.Default } };
@@ -43,7 +45,8 @@ namespace upscalers
         static constexpr const char* s_Group = blackout::MonitorCategory.Title;
         // below RENDER SCALE
         static constexpr blackout::MenuItem s_Rows[]{
-            { 0, 0, 5, s_Group, "blackout-upscalers/upscaler", blackout::ControlKind::Value, Control::Upscaler, s_Provider }
+            { 0, 0, 5, s_Group, "blackout-upscalers/upscaler", blackout::ControlKind::Value, Control::Upscaler, s_Provider },
+            { 0, 0, 6, s_Group, "blackout-upscalers/frame-generation", blackout::ControlKind::Value, Control::Generation, s_Provider }
         };
         static constexpr auto s_Monitor = blackout::MonitorCategory.options(s_Rows, std::size(s_Rows));
         // the upscaler is chosen on its own row and tuned on the page that row opens
@@ -66,6 +69,11 @@ namespace upscalers
     bool Settings::active() const
     {
         return m_Supported && m_Choices[Control::Upscaler].Value != 0;
+    }
+
+    bool Settings::generates() const
+    {
+        return active() && m_Generation && m_Choices[Control::Generation].Value != 0;
     }
 
     float Settings::renderRatio() const
@@ -113,7 +121,7 @@ namespace upscalers
             return;
         auto& self = *s_Settings;
         auto& choice = self.m_Choices[control];
-        if (!self.m_Supported)
+        if (!self.m_Supported || (control == Control::Generation && !self.m_Generation))
         {
             std::snprintf(text, size, "%s", "UNSUPPORTED");
             return;
@@ -126,13 +134,16 @@ namespace upscalers
             while (control == Control::Upscaler && !self.offered(next));
             self.store(choice, next);
         }
-        const char* const* names = control == Control::Upscaler ? s_Upscalers : control == Control::Quality ? s_Qualities
-                                                                                                            : s_Sharpness;
+        static constexpr const char* const* s_Names[]{ s_Upscalers, s_Qualities, s_Sharpness, s_Switch };
+        static_assert(std::size(s_Names) == Control::Count);
+        const char* const* names = s_Names[control];
         std::snprintf(text, size, "%s", names[choice.Value]);
     }
 
     bool Settings::enabled(int control)
     {
+        if (control == Control::Generation && !s_Settings->m_Generation)
+            return false;
         return s_Settings->m_Supported && (control == Control::Upscaler || s_Settings->active());
     }
 

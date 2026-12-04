@@ -1,4 +1,5 @@
 #include "Upscaling.hpp"
+#include "Lens.hpp"
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -108,8 +109,7 @@ namespace upscalers
     {
         if (!prepare(frame))
             return false;
-        // a left-handed projection: z maps to Projection[10] + Projection[14] / z
-        const float scale = frame.Camera.Projection[10], offset = frame.Camera.Projection[14];
+        const auto camera = lens(frame.Camera);
         ffxDispatchDescUpscale dispatch{};
         dispatch.header.type = FFX_API_DISPATCH_DESC_TYPE_UPSCALE;
         dispatch.commandList = frame.Commands;
@@ -126,9 +126,9 @@ namespace upscalers
         dispatch.frameTimeDelta = frame.Milliseconds;
         dispatch.preExposure = 1.f;
         dispatch.reset = frame.Reset || m_Restart;
-        dispatch.cameraNear = -offset / scale;
-        dispatch.cameraFar = scale > 1.f ? scale * dispatch.cameraNear / (scale - 1.f) : 100000.f;
-        dispatch.cameraFovAngleVertical = 2.f * std::atan(1.f / frame.Camera.Projection[5]);
+        dispatch.cameraNear = camera.Near;
+        dispatch.cameraFar = camera.Far;
+        dispatch.cameraFovAngleVertical = camera.FieldOfView;
         dispatch.viewSpaceToMetersFactor = 1.f;
         dispatch.flags = FFX_UPSCALE_FLAG_NON_LINEAR_COLOR_SRGB;
         const auto result = m_Library.Dispatch(&m_Context.Handle, &dispatch.header);

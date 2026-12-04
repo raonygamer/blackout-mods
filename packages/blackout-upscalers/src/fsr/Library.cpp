@@ -7,7 +7,8 @@ namespace upscalers
 {
     bool Library::load(const std::filesystem::path& folder)
     {
-        // the loader looks for the upscaler by name, so it has to be there already
+        // the loader looks for the libraries of its effects by name, so they have to be there already
+        const auto generator = LoadLibraryExW((folder / L"amd_fidelityfx_framegeneration_dx12.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
         const auto upscaler = LoadLibraryExW((folder / L"amd_fidelityfx_upscaler_dx12.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
         const auto loader = LoadLibraryExW((folder / L"amd_fidelityfx_loader_dx12.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
         if (!upscaler || !loader)
@@ -18,9 +19,12 @@ namespace upscalers
         };
         CreateContext = reinterpret_cast<PfnFfxCreateContext>(find("ffxCreateContext"));
         DestroyContext = reinterpret_cast<PfnFfxDestroyContext>(find("ffxDestroyContext"));
+        Configure = reinterpret_cast<PfnFfxConfigure>(find("ffxConfigure"));
         Query = reinterpret_cast<PfnFfxQuery>(find("ffxQuery"));
         Dispatch = reinterpret_cast<PfnFfxDispatch>(find("ffxDispatch"));
-        return CreateContext && DestroyContext && Query && Dispatch;
+        const bool loaded = CreateContext && DestroyContext && Configure && Query && Dispatch;
+        m_Generates = loaded && generator;
+        return loaded;
     }
 
     std::vector<Version> Library::versions(ID3D12Device* device) const
