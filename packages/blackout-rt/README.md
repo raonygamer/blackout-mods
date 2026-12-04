@@ -32,10 +32,6 @@ Limits:
 - Moving objects have no motion vectors yet, so their occlusion can lag or turn noisy while they move.
 - The filter softens the sharpest occlusion, more so at LOW and MEDIUM.
 
-## In the menus
-
-The window beside DISPLAY, GRAPHICS and the pages under them shows its effects too. Over the game's own world, in the pause menu, it is the game's picture. Over the views Runtime draws from the disc, in the title menu and after NEXT VIEW, the mod traces the opaque surfaces of that view with the same settings; this needs Runtime 2.30.0. The debug views below show only in play.
-
 ## Debug views
 
 The mod follows the level units the game streams and builds a ray tracing scene from their static geometry.

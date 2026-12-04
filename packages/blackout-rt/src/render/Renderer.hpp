@@ -19,8 +19,6 @@ namespace rt
     {
     public:
         void record(const blackout::SceneFrame& frame, const UnitMeshes& meshes, const RenderOptions& options);
-        // a view Runtime draws for its menus, with the geometry it lends; one renderer serves only these
-        void record(const blackout::PreviewFrame& frame, const RenderOptions& options);
 
         Support support() const
         {
@@ -29,8 +27,6 @@ namespace rt
 
     private:
         bool detect(ID3D12Device* device);
-        // the effect chosen over a scene whose structures are up to date
-        void trace(const blackout::SceneFrame& frame, const RenderOptions& options, bool debug);
 
         std::atomic<Support> m_Support{ Support::Unknown };
         ComPtr<ID3D12Device5> m_Device;
