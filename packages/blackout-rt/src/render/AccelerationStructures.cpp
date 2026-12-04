@@ -77,19 +77,22 @@ namespace rt
 
     bool AccelerationStructures::buildTop(const blackout::SceneFrame& frame, ID3D12Device5* device, ID3D12GraphicsCommandList4* commands)
     {
-        D3D12_RAYTRACING_INSTANCE_DESC instances[retail::UnitSlot::Count]{};
+        D3D12_RAYTRACING_INSTANCE_DESC instances[retail::UnitSlot::Count + 1]{};
         UINT count = 0;
-        for (std::size_t i = 0; i < m_Units.size(); ++i)
+        const auto add = [&](std::size_t id, ID3D12Resource* structure)
         {
-            if (!m_Units[i].Structure)
-                continue;
             auto& instance = instances[count++];
             instance.Transform[0][0] = instance.Transform[1][1] = instance.Transform[2][2] = 1;
-            instance.InstanceID = static_cast<UINT>(i);
+            instance.InstanceID = static_cast<UINT>(id);
             instance.InstanceMask = 0xFF;
             instance.Flags = D3D12_RAYTRACING_INSTANCE_FLAG_TRIANGLE_CULL_DISABLE;
-            instance.AccelerationStructure = m_Units[i].Structure->GetGPUVirtualAddress();
-        }
+            instance.AccelerationStructure = structure->GetGPUVirtualAddress();
+        };
+        for (std::size_t i = 0; i < m_Units.size(); ++i)
+            if (m_Units[i].Structure)
+                add(i, m_Units[i].Structure.Get());
+        if (m_Lent)
+            add(0, m_Lent.Get());
         m_Top.Reset();
         if (!count)
             return false;
@@ -105,6 +108,48 @@ namespace rt
         inputs.InstanceDescs = upload.GPUAddress;
         m_Top = buildStructure(frame, device, commands, inputs);
         return m_Top != nullptr;
+    }
+
+    void AccelerationStructures::retire(const blackout::SceneFrame& frame)
+    {
+        for (const auto& unit : m_Units)
+            for (auto* old : { unit.Positions.Get(), unit.Indices.Get(), unit.Structure.Get() })
+                if (old)
+                    frame.retain(old);
+        for (auto* old : { m_Lent.Get(), m_Top.Get() })
+            if (old)
+                frame.retain(old);
+    }
+
+    bool AccelerationStructures::update(const blackout::SceneFrame& frame, ID3D12Device5* device, ID3D12GraphicsCommandList4* commands, const blackout::PreviewGeometry& geometry)
+    {
+        if (geometry.Revision == m_LentRevision && m_Lent)
+            return m_Top != nullptr;
+        retire(frame);
+        m_Units = {};
+        m_Lent.Reset();
+        m_Top.Reset();
+        m_LentRevision = geometry.Revision;
+        if (!geometry.Buffer || !geometry.IndexCount || !geometry.VertexCount)
+            return false;
+        D3D12_RAYTRACING_GEOMETRY_DESC description{};
+        description.Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES;
+        description.Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
+        description.Triangles.VertexBuffer = { geometry.Positions, geometry.PositionStride };
+        description.Triangles.VertexFormat = DXGI_FORMAT_R32G32B32_FLOAT;
+        description.Triangles.VertexCount = geometry.VertexCount;
+        description.Triangles.IndexBuffer = geometry.Indices;
+        description.Triangles.IndexFormat = DXGI_FORMAT_R32_UINT;
+        description.Triangles.IndexCount = geometry.IndexCount;
+        D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS inputs{};
+        inputs.Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL;
+        inputs.Flags = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_TRACE;
+        inputs.NumDescs = 1;
+        inputs.DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY;
+        inputs.pGeometryDescs = &description;
+        frame.retain(geometry.Buffer);
+        m_Lent = buildStructure(frame, device, commands, inputs);
+        return m_Lent && buildTop(frame, device, commands);
     }
 
     bool AccelerationStructures::update(const blackout::SceneFrame& frame, ID3D12Device5* device, ID3D12GraphicsCommandList4* commands, const UnitMeshes& meshes)

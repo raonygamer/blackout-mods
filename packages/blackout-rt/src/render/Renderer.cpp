@@ -22,14 +22,33 @@ namespace rt
         ComPtr<ID3D12GraphicsCommandList4> commands;
         if (!detect(frame.Device) || FAILED(frame.Commands->QueryInterface(IID_PPV_ARGS(&commands))))
             return;
+        // turned off, the units' structures are let go
+        if (!m_Scene.update(frame, m_Device.Get(), commands.Get(), options.Enabled ? meshes : UnitMeshes{}))
+            m_Occlusion.release(frame);
+        else
+            trace(frame, options, true);
+    }
+
+    void Renderer::record(const blackout::PreviewFrame& frame, const RenderOptions& options)
+    {
+        ComPtr<ID3D12GraphicsCommandList4> commands;
+        const auto& scene = frame.Scene;
+        if (!detect(scene.Device) || FAILED(scene.Commands->QueryInterface(IID_PPV_ARGS(&commands))))
+            return;
+        // the debug views read the units' own buffers, which a preview does not have
+        if (!options.Enabled || !m_Scene.update(scene, m_Device.Get(), commands.Get(), frame.Geometry))
+            m_Occlusion.release(scene);
+        else
+            trace(scene, options, false);
+    }
+
+    void Renderer::trace(const blackout::SceneFrame& frame, const RenderOptions& options, bool debug)
+    {
         using enum DebugView::Mode;
-        const bool traced = options.Debug == Geometry || options.Debug == Alignment;
+        const bool traced = debug && (options.Debug == Geometry || options.Debug == Alignment);
         const bool occlusion = options.Enabled && !traced && (options.Occlusion || options.Debug == Occlusion);
         if (!occlusion)
             m_Occlusion.release(frame);
-        // turned off, the units' structures are let go
-        if (!m_Scene.update(frame, m_Device.Get(), commands.Get(), options.Enabled ? meshes : UnitMeshes{}))
-            return;
         ViewConstants view;
         if (!ViewConstants::from(frame, view))
             return;
