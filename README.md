@@ -1,6 +1,6 @@
 # Blackout Mods
 
-Build native modules for the Blackout recompilation of **BLACK**, individually or together. Each module has its own manifest, CMake target and versioned `.bmod`. The `blackout-mods` target also creates `blackout-mods@<version>.bpack` containing those archives. [Blackout host and build prerequisites](https://github.com/raonygamer/blackout)
+Build native modules for the Blackout recompilation of **BLACK**, individually or together. Each module has its own manifest, CMake target and versioned `.bmod`. The `blackout-mods` target also creates `blackout-mods@<version>.bpack` containing those archives. [Blackout host and build prerequisites](https://github.com/raonygamer/blackout-legacy)
 
 ## Packages
 
@@ -15,11 +15,11 @@ Build native modules for the Blackout recompilation of **BLACK**, individually o
 | Texture Upscaler | Real-ESRGAN texture upscaling on your graphics card, from a button in the game |
 | Ray Tracing | Hardware ray tracing, in development: ambient occlusion of the level with its own denoiser, and debug views |
 
-Each module is an ordinary directory under `packages/`. The checkout pins the public SDK and packaging tools in the `packages/blackout-runtime/` submodule. Building optional modules requires CMake 3.25+, Python 3, a C++23 compiler and the Windows x64 SDK. On Linux the cross-build uses LLVM and an xwin SDK with `XWIN_ROOT` set. [Toolchain setup](https://github.com/raonygamer/blackout#building)
+Each module is an ordinary directory under `packages/`. The checkout pins the public SDK and packaging tools in the `packages/blackout-runtime/` submodule. Building optional modules requires CMake 3.25+, Python 3, a C++23 compiler and the Windows x64 SDK. On Linux the cross-build uses LLVM and an xwin SDK with `XWIN_ROOT` set. [Toolchain setup](https://github.com/raonygamer/blackout-legacy#building)
 
 ## Write your own
 
-Run `python packages/blackout-runtime/tools/new_mod.py my-mod` for a new project with a saved options page, or start from the [guide](https://github.com/raonygamer/blackout/tree/main/docs/modding/getting-started.md). Enhanced FMVs is the smallest module here and Gameplay the smallest one that changes the game.
+Run `python packages/blackout-runtime/tools/new_mod.py my-mod` for a new project with a saved options page, or start from the [guide](https://github.com/raonygamer/blackout-legacy/tree/main/docs/modding/getting-started.md). Enhanced FMVs is the smallest module here and Gameplay the smallest one that changes the game.
 
 ## Build
 
