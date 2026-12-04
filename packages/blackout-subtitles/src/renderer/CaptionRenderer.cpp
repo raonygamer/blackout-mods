@@ -100,6 +100,6 @@ namespace subtitles
         }
         };
         static constexpr blackout::CaptionRenderer s_Captions{ s_Renderer.Visible, s_Renderer.Draw };
-        return api.publishService(blackout::CaptionService, &s_Captions) && api.publishService((std::string(blackout::HUDLayerPrefix) + api.ID).c_str(), &s_Renderer);
+        return api.publishService(blackout::CaptionService, &s_Captions) && api.publishService((std::string(blackout::HUDGamePrefix) + api.ID).c_str(), &s_Renderer);
     }
 }
